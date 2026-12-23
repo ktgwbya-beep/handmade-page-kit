@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ハンドメイド販売ページ完成キット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f6f0e6; --bg2:#efe5d5; --surface:#fffdf8; --surface2:#fbf6ec;
+--ink:#2e2419; --muted:#7d6c59; --faint:#a08d76;
+--line:#e4d7c2; --line2:#d8c8ab;
+--brass:#a87f35; --brass-d:#86631f; --brass-soft:#f1e4c8;
+--terra:#bc6c4a; --sage:#7d8b6a; --danger:#b3261e;
+--shadow:0 10px 30px rgba(90,66,32,.10),0 2px 6px rgba(90,66,32,.06);
+--shadow-sm:0 3px 12px rgba(90,66,32,.08);
+--radius:18px;
+}
+@media (prefers-color-scheme:dark){
+:root{
+--bg:#17120d; --bg2:#1e1811; --surface:#241c14; --surface2:#2a2117;
+--ink:#f2e8d8; --muted:#c3b096; --faint:#9a876d;
+--line:#3d3122; --line2:#4d3f2b;
+--brass:#d3a856; --brass-d:#e3bc72; --brass-soft:#3a2e1b;
+--terra:#d68a64; --sage:#a3b18d; --danger:#f0a49c;
+--shadow:0 10px 30px rgba(0,0,0,.35); --shadow-sm:0 3px 12px rgba(0,0,0,.3);
+}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0; color:var(--ink);
+font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+background:
+radial-gradient(900px 480px at 85% -80px, var(--brass-soft), transparent 60%),
+radial-gradient(700px 420px at -10% 320px, var(--bg2), transparent 55%),
+var(--bg);
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 64px}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+/* ---------- header ---------- */
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--surface) 55%,var(--surface2));border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:34px 38px 30px}
+.pearls{position:absolute;right:-30px;top:-40px;width:340px;height:280px;pointer-events:none;opacity:.9}
+.pearls i{position:absolute;border-radius:50%;display:block}
+.pearls i:nth-child(1){width:150px;height:150px;right:70px;top:40px;background:radial-gradient(circle at 32% 28%,#fff 0,#f4ead6 38%,#dcc7a2 78%,#c3a978 100%);box-shadow:inset -14px -18px 30px rgba(140,105,55,.25),0 18px 34px rgba(90,66,32,.18)}
+.pearls i:nth-child(2){width:74px;height:74px;right:205px;top:150px;background:radial-gradient(circle at 32% 28%,#fff 0,#f6edda 40%,#e0cda9 80%,#c9ae7d 100%);box-shadow:inset -8px -10px 18px rgba(140,105,55,.22),0 12px 22px rgba(90,66,32,.15)}
+.pearls i:nth-child(3){width:190px;height:190px;right:6px;top:96px;border:2px solid var(--brass);opacity:.45;background:transparent}
+.pearls i:nth-child(4){width:16px;height:16px;right:238px;top:66px;background:var(--brass)}
+@media (prefers-color-scheme:dark){.pearls i:nth-child(1),.pearls i:nth-child(2){filter:brightness(.75)}}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--brass-soft);color:var(--brass-d);border:1px solid var(--line2);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;letter-spacing:.04em}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brass)}
+h1{font-family:"Shippori Mincho",serif;font-size:clamp(28px,4.4vw,44px);line-height:1.3;margin:16px 0 10px;font-weight:700;max-width:20em}
+.lede{margin:0;color:var(--muted);max-width:38em;font-size:15.5px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px;box-shadow:var(--shadow-sm)}
+.stat b{font-family:"Shippori Mincho",serif;font-size:20px;color:var(--brass-d)}
+.stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;position:relative;z-index:1}
+.step{display:flex;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.step .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--brass);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
+.step b{display:block;font-size:14.5px;line-height:1.4}
+.step span{font-size:12px;color:var(--muted)}
+
+/* ---------- toolbar ---------- */
+.toolbar{position:sticky;top:10px;z-index:20;display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:20px 0;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow-sm)}
+.toolbar .sp{flex:1}
+.btn{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:700;transition:transform .12s,background .12s,border-color .12s}
+.btn:hover{border-color:var(--brass);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--brass),var(--brass-d));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(140,105,40,.32)}
+.btn.ghost{color:var(--muted)}
+.btn.copied{background:var(--sage);border-color:transparent;color:#fff}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(360px,5fr) 7fr;gap:22px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.panel-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.panel-head h2{font-family:"Shippori Mincho",serif;font-size:21px;margin:0;line-height:1.4}
+.panel-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.live{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--sage);background:var(--surface2);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sage);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}html{scroll-behavior:auto}.btn:hover{transform:none}}
+
+/* form */
+.meter{margin:14px 0 4px}
+.meter .row{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--muted)}
+.meter .bar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,var(--terra),var(--brass));border-radius:99px;transition:width .35s}
+fieldset{border:0;margin:0;padding:20px 0 4px}
+fieldset+fieldset{border-top:1px dashed var(--line2);margin-top:14px}
+legend{font-family:"Shippori Mincho",serif;font-weight:700;font-size:15.5px;padding:0;display:flex;align-items:center;gap:9px}
+legend::before{content:attr(data-mark);width:26px;height:26px;border-radius:50%;background:var(--brass-soft);color:var(--brass-d);display:grid;place-items:center;font-size:13px;border:1px solid var(--line2)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px 14px;margin-top:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:700}
+label .hint{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:6px}
+input[type=text],input[type=number],textarea{
+font-family:inherit;font-size:14.5px;color:var(--ink);width:100%;
+background:var(--surface2);border:1.5px solid var(--line);border-radius:12px;
+padding:10px 13px;min-height:44px;transition:border-color .15s,box-shadow .15s,background .15s;
+}
+textarea{resize:vertical;min-height:64px;line-height:1.6}
+input:focus,textarea:focus{outline:none;border-color:var(--brass);background:var(--surface);box-shadow:0 0 0 4px var(--brass-soft)}
+::placeholder{color:var(--faint)}
+
+/* results */
+.cards{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;transition:border-color .2s}
+.card:hover{border-color:var(--line2)}
+.card-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.mark{flex:none;width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,var(--brass-soft),var(--surface));border:1px solid var(--line2);color:var(--brass-d);font-family:"Shippori Mincho",serif;font-weight:700;display:grid;place-items:center;font-size:16px}
+.card-head h3{margin:0;font-size:15.5px}
+.card-head .sub{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.count{margin-left:auto;font-size:11.5px;color:var(--faint);font-weight:700;white-space:nowrap}
+.copy{flex:none;border:1px solid var(--line2);background:var(--surface);color:var(--brass-d);border-radius:999px;padding:6px 15px;font-size:12.5px;font-weight:700;transition:background .12s,color .12s}
+.copy:hover{background:var(--brass);color:#fff;border-color:transparent}
+.copy.copied{background:var(--sage);color:#fff;border-color:transparent}
+.out{white-space:pre-wrap;word-break:break-word;font-size:14.5px;margin:0}
+.out.big{font-family:"Shippori Mincho",serif;font-size:17px;line-height:1.75}
+.out .ab{color:var(--brass-d);font-weight:900;font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;letter-spacing:.08em}
+.out ul{margin:0;padding-left:1.2em}
+.out li{margin:3px 0}
+.out .q{font-weight:900;color:var(--brass-d)}
+.out .a{margin:2px 0 14px}
+.out .a:last-child{margin-bottom:0}
+
+/* tabs */
+.tabs-panel{margin-top:22px}
+.seg{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:5px;margin:16px 0 20px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 10px;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;transition:background .15s,color .15s}
+.seg button[aria-selected=true]{background:var(--surface);color:var(--brass-d);box-shadow:var(--shadow-sm)}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tpl{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column}
+.tpl-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day{flex:none;background:var(--brass);color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:3px 9px;letter-spacing:.05em}
+.tpl-head h3{margin:0;font-size:14px}
+.tpl-head .copy{margin-left:auto}
+.tpl p{margin:0;font-size:13.5px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+
+/* checklist */
+.check-progress{display:flex;align-items:center;gap:16px;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:18px}
+.check-progress .num{font-family:"Shippori Mincho",serif;font-size:26px;font-weight:700;color:var(--brass-d);white-space:nowrap}
+.check-progress .bar{flex:1;height:10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.check-progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--brass));transition:width .35s}
+.check-progress .msg{font-size:13px;font-weight:700;color:var(--muted)}
+.check-group{margin-bottom:20px}
+.check-group h3{font-family:"Shippori Mincho",serif;font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.check-group h3::after{content:"";flex:1;border-top:1px dashed var(--line2)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.check{display:flex;gap:11px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px 15px;cursor:pointer;font-size:13.5px;font-weight:500;min-height:44px;transition:border-color .15s,background .15s}
+.check:hover{border-color:var(--line2)}
+.check input{appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--line2);border-radius:7px;background:var(--surface);cursor:pointer;position:relative;transition:background .15s,border-color .15s}
+.check input:checked{background:var(--sage);border-color:var(--sage)}
+.check input:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900}
+.check:has(input:checked){background:var(--brass-soft);color:var(--muted)}
+.check:has(input:checked) span{text-decoration:line-through;text-decoration-color:var(--faint)}
+
+/* notes */
+.notes{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:22px 26px}
+.notes h2{font-family:"Shippori Mincho",serif;font-size:17px;margin:0 0 10px}
+.notes ul{margin:0;padding-left:1.25em;color:var(--muted);font-size:13.5px}
+.notes li{margin:5px 0}
+.notes b{color:var(--ink)}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 22px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;box-shadow:0 12px 28px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:960px){
+.grid{grid-template-columns:1fr}
+.tpl-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+.wrap{padding:16px 13px 48px}
+header{padding:24px 20px 22px;border-radius:20px}
+.pearls{opacity:.45;right:-90px}
+.steps{grid-template-columns:1fr}
+.fields{grid-template-columns:1fr}
+.checks{grid-template-columns:1fr}
+.panel{padding:19px 16px}
+.toolbar{top:6px}
+.toolbar .btn{flex:1 1 auto;padding:8px 10px;font-size:12.5px}
+.toolbar .sp{display:none}
+.seg button{font-size:12.5px;padding:9px 4px}
+.check-progress{flex-wrap:wrap}.check-progress .bar{flex:1 1 100%;order:3}
+}
+
+/* ---------- narrow screens: prevent horizontal overflow at its sources ----------
+   Grid/flex items default to min-width:auto, so long labels, nowrap tabs and
+   fixed-size badges can force a column wider than a phone screen. Let every
+   track and item shrink (minmax(0,...) / min-width:0), let header rows and
+   tab labels wrap instead of pushing out, and keep inputs at 16px on phones
+   so iOS does not auto-zoom (which also makes the page pan sideways). */
+html{-webkit-text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+.wrap{width:100%}
+.wrap,.panel,.card,.tpl,.field,.step,.stat,.check,fieldset{min-width:0}
+fieldset{min-inline-size:0}
+.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fields,.tpl-grid,.checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+input[type=text],input[type=number],textarea{min-width:0;max-width:100%}
+button{max-width:100%}
+.pill{max-width:100%}
+legend{max-width:100%}
+.panel-head,.card-head,.tpl-head{flex-wrap:wrap}
+.panel-head>div{flex:1 1 150px;min-width:0}
+.card-head h3,.tpl-head h3{flex:1 1 110px;min-width:0}
+.live{text-align:center}
+.step>div,.check>span,.stat span{min-width:0;overflow-wrap:anywhere}
+h1,.lede,.out,.tpl p,.notes li{overflow-wrap:anywhere}
+.meter .row{flex-wrap:wrap;gap:2px 12px}
+.seg button{min-width:0;white-space:normal;line-height:1.35;word-break:keep-all;overflow-wrap:break-word}
+.check-progress .bar{min-width:0}
+.toast{max-width:calc(100% - 32px)}
+@media (max-width:960px){
+.grid,.tpl-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+.steps,.fields,.checks{grid-template-columns:minmax(0,1fr)}
+.toolbar .btn{flex:1 1 42%;min-width:0;white-space:normal;line-height:1.35}
+.stat{flex:1 1 118px}
+input[type=text],input[type=number],textarea{font-size:16px}
+}
+@media (max-width:380px){
+.wrap{padding:12px 10px 44px}
+header{padding:22px 16px 20px}
+h1{font-size:27px}
+.panel{padding:17px 14px}
+.card{padding:16px 14px}
+.tpl{padding:14px}
+.notes{padding:18px 16px}
+.toolbar{padding:8px;gap:7px}
+.seg{gap:4px;padding:4px}
+.seg button{font-size:11.5px;padding:8px 1px}
+.check-progress{padding:14px 16px;gap:10px}
+}
+
+/* ---------- 認証画面（BOOTH注文番号キー） ---------- */
+.auth-gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:28px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.auth-gate[hidden]{display:none}
+.auth-card{position:relative;overflow:hidden;width:100%;max-width:460px;min-width:0;background:linear-gradient(160deg,var(--surface) 55%,var(--surface2));border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:40px 38px 32px;text-align:center}
+.auth-card::before{content:"";position:absolute;width:170px;height:170px;right:-64px;top:-74px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,#f4ead6 38%,#dcc7a2 78%,#c3a978 100%);box-shadow:inset -12px -16px 26px rgba(140,105,55,.25);opacity:.85;pointer-events:none}
+.auth-card::after{content:"";position:absolute;width:120px;height:120px;right:34px;top:34px;border-radius:50%;border:2px solid var(--brass);opacity:.4;pointer-events:none}
+@media (prefers-color-scheme:dark){.auth-card::before{filter:brightness(.75)}}
+.auth-inner{position:relative;z-index:1;min-width:0}
+.auth-mark{width:58px;height:58px;margin:0 auto 18px;border-radius:50%;background:linear-gradient(140deg,var(--brass-soft),var(--surface));border:1px solid var(--line2);color:var(--brass-d);font-family:"Shippori Mincho",serif;font-weight:700;font-size:24px;display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+.auth-title{font-family:"Shippori Mincho",serif;font-size:clamp(23px,6vw,29px);line-height:1.45;margin:0 0 12px;font-weight:700;overflow-wrap:anywhere}
+.auth-desc{margin:0 auto;color:var(--muted);font-size:14.5px;max-width:26em;overflow-wrap:anywhere}
+.auth-form{margin-top:26px;text-align:left}
+.auth-form label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+.auth-form label .hint{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:6px}
+.auth-input{text-align:center;font-size:22px;font-weight:700;letter-spacing:.32em;text-indent:.32em;padding:14px 12px;min-height:58px}
+.auth-input::placeholder{font-size:16px;font-weight:400;letter-spacing:.18em;text-indent:.18em}
+.auth-input[aria-invalid=true]{border-color:var(--danger)}
+.auth-btn{width:100%;margin-top:14px;padding:14px 18px;font-size:15.5px;border-radius:999px}
+.auth-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.auth-msg{min-height:1.65em;margin:14px 0 0;font-size:13.5px;font-weight:700;line-height:1.65;overflow-wrap:anywhere}
+.auth-msg.error{color:var(--danger)}
+.auth-msg.status{color:var(--muted)}
+.auth-note{margin:18px 0 0;padding-top:16px;border-top:1px dashed var(--line2);color:var(--faint);font-size:12.5px;line-height:1.75;overflow-wrap:anywhere}
+@keyframes auth-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.auth-card.shake{animation:auth-shake .28s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.auth-card.shake{animation:none}}
+@media (max-width:640px){
+.auth-gate{padding:18px 13px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.auth-card{padding:32px 22px 26px;border-radius:22px}
+.auth-input{font-size:21px}
+}
+@media (max-width:380px){
+.auth-card{padding:28px 17px 22px}
+.auth-input{letter-spacing:.24em;text-indent:.24em}
+}
+</style>
+<noscript><style>.auth-form,.auth-note{display:none}</style></noscript>
+</head>
+<body>
+
+<!-- ===== 認証画面（BOOTH注文番号キー） ===== -->
+<div class="auth-gate" id="auth-gate">
+<div class="auth-card" id="auth-card">
+<div class="auth-inner">
+<div class="auth-mark" aria-hidden="true">鍵</div>
+<h1 class="auth-title">ハンドメイド販売ページ完成キット</h1>
+<p class="auth-desc">BOOTHの注文番号（8桁）を入力してください。購入後、反映まで数分かかる場合があります。</p>
+<form class="auth-form" id="auth-form" autocomplete="off" novalidate>
+<label for="auth-order">注文番号<span class="hint">半角数字8桁</span></label>
+<input class="auth-input" type="text" id="auth-order" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="12345678" autocomplete="one-time-code" aria-describedby="auth-msg">
+<button class="btn primary auth-btn" id="auth-submit" type="submit">開始する</button>
+<p class="auth-msg" id="auth-msg" role="alert" aria-live="polite"></p>
+</form>
+<p class="auth-note">注文番号は、BOOTHの購入完了メールや購入履歴でご確認いただけます。<br>1つの注文番号で使えるのは2台までです。次回からは、この端末で自動で開きます（ブラウザのCookieを無効にしている場合は、毎回入力が必要です）。</p>
+<noscript><p class="auth-msg error">このツールを使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+</div>
+</div>
+</div>
+
+<div class="wrap" id="app" hidden>
+
+<header>
+<div class="pearls" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<span class="pill">ハンドメイド作家のための文章ツール</span>
+<h1>ハンドメイド販売ページ完成キット</h1>
+<p class="lede">作品の情報を入力するだけで、商品タイトル・説明文・FAQ・SNS告知文まで、販売ページに必要な文章がその場で組み上がります。あとはコピーして貼るだけです。</p>
+<div class="stats">
+<div class="stat"><b>7種</b><span>完成文（タイトル〜お礼文）</span></div>
+<div class="stat"><b>14日分</b><span>SNS投稿テンプレート</span></div>
+<div class="stat"><b>20種</b><span>お客様への返信文</span></div>
+<div class="stat"><b>30項目</b><span>公開前チェック</span></div>
+</div>
+<div class="steps">
+<div class="step"><span class="n">1</span><div><b>作品情報を入力</b><span>フォームに分かる範囲で</span></div></div>
+<div class="step"><span class="n">2</span><div><b>完成文をコピー</b><span>入力に合わせて自動で更新</span></div></div>
+<div class="step"><span class="n">3</span><div><b>公開前チェック</b><span>30項目を確認して公開</span></div></div>
+</div>
+</header>
+
+<div class="toolbar">
+<button class="btn ghost" id="btn-example" type="button">入力例に戻す</button>
+<button class="btn ghost" id="btn-clear" type="button">すべて空にする</button>
+<span class="sp"></span>
+<button class="btn" id="btn-download" type="button">テキストファイルで保存</button>
+<button class="btn primary" id="btn-copy-all" type="button">完成文をまとめてコピー</button>
+</div>
+
+<div class="grid">
+<!-- ===== 入力フォーム ===== -->
+<section class="panel" aria-label="作品情報の入力">
+<div class="panel-head">
+<div>
+<h2>作品情報を入力</h2>
+<p>空欄の項目は文章から自然に省かれます。まずは分かる範囲でどうぞ。</p>
+</div>
+</div>
+<div class="meter">
+<div class="row"><span>入力の進み具合</span><span id="meter-text">0 / 18</span></div>
+<div class="bar"><div class="fill" id="meter-fill"></div></div>
+</div>
+<form id="form" autocomplete="off">
+<fieldset>
+<legend data-mark="基">基本情報</legend>
+<div class="fields">
+<div class="field full"><label for="f-name">作品名</label><input type="text" id="f-name" placeholder="例：淡水パールと真鍮のゆらゆらピアス"></div>
+<div class="field"><label for="f-category">カテゴリ</label><input type="text" id="f-category" list="cat-list" placeholder="例：アクセサリー・ピアス">
+<datalist id="cat-list">
+<option value="アクセサリー・ピアス"></option><option value="アクセサリー・ネックレス"></option>
+<option value="陶器・うつわ"></option><option value="布小物・バッグ"></option>
+<option value="編み物・ニット"></option><option value="レザー小物"></option>
+<option value="キャンドル・香り"></option><option value="インテリア雑貨"></option>
+<option value="ベビー・キッズ用品"></option><option value="ペット用品"></option>
+</datalist>
+</div>
+<div class="field"><label for="f-shop">ショップ名<span class="hint">任意</span></label><input type="text" id="f-shop" placeholder="例：あなたのショップ"></div>
+<div class="field"><label for="f-price">価格<span class="hint">数字のみ・円</span></label><input type="text" id="f-price" inputmode="numeric" placeholder="例：3200"></div>
+<div class="field"><label for="f-shipping-fee">送料</label><input type="text" id="f-shipping-fee" placeholder="例：全国一律250円（クリックポスト）"></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend data-mark="仕">仕様</legend>
+<div class="fields">
+<div class="field full"><label for="f-material">素材</label><input type="text" id="f-material" placeholder="例：淡水パール、真鍮（ニッケルフリー金具）"></div>
+<div class="field"><label for="f-size">サイズ</label><input type="text" id="f-size" placeholder="例：全長約4.5cm、パール約6mm"></div>
+<div class="field"><label for="f-color">色</label><input type="text" id="f-color" placeholder="例：ホワイト×ゴールド"></div>
+<div class="field"><label for="f-weight">重さ</label><input type="text" id="f-weight" placeholder="例：片耳約2g"></div>
+<div class="field"><label for="f-stock">在庫・受注</label><input type="text" id="f-stock" placeholder="例：在庫あり（残り3点）、売り切れ後は受注制作7日ほど"></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend data-mark="物">物語と魅力</legend>
+<div class="fields">
+<div class="field full"><label for="f-reason">作った理由</label><textarea id="f-reason" placeholder="例：普段の服に合わせやすく、顔まわりが明るく見えるピアスが欲しかった"></textarea></div>
+<div class="field full"><label for="f-kodawari">こだわり</label><textarea id="f-kodawari" placeholder="例：パールの向きを1つずつ揃え、揺れたときに光が当たる角度に調整しています"></textarea></div>
+<div class="field full"><label for="f-scene">使う場面</label><input type="text" id="f-scene" placeholder="例：仕事の日、友人とのランチ、ちょっとしたお出かけ"></div>
+<div class="field full"><label for="f-target">おすすめしたい人</label><input type="text" id="f-target" placeholder="例：シンプルだけど少し華やかにしたい方、軽いピアスを探している方"></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend data-mark="送">配送とお手入れ</legend>
+<div class="fields">
+<div class="field full"><label for="f-shipping">発送方法・日数</label><input type="text" id="f-shipping" placeholder="例：注文から3〜5日以内にクリックポストで発送"></div>
+<div class="field full"><label for="f-wrapping">ラッピング</label><input type="text" id="f-wrapping" placeholder="例：簡易ラッピング無料、ギフト包装+200円"></div>
+<div class="field full"><label for="f-care">お手入れ方法</label><textarea id="f-care" placeholder="例：使用後は柔らかい布で拭き、湿気の少ない場所で保管してください"></textarea></div>
+<div class="field full"><label for="f-caution">注意点</label><textarea id="f-caution" placeholder="例：天然素材のため形や色に個体差があります。強い衝撃や水濡れは避けてください"></textarea></div>
+</div>
+</fieldset>
+</form>
+</section>
+
+<!-- ===== 生成結果 ===== -->
+<section class="panel" aria-label="生成された完成文">
+<div class="panel-head">
+<div>
+<h2>完成文</h2>
+<p>そのまま販売ページに貼れる形で生成されます。</p>
+</div>
+<span class="live">入力に合わせて自動更新</span>
+</div>
+<div class="cards" id="cards"></div>
+</section>
+</div>
+
+<!-- ===== テンプレート集 ===== -->
+<section class="panel tabs-panel" aria-label="テンプレート集">
+<div class="panel-head">
+<div>
+<h2>テンプレート集</h2>
+<p>SNS投稿・お客様返信は、上の入力内容が自動で差し込まれます。</p>
+</div>
+</div>
+<div class="seg" role="tablist" aria-label="テンプレートの種類">
+<button type="button" role="tab" id="tab-sns" aria-selected="true" aria-controls="panel-sns">SNS投稿 14日分</button>
+<button type="button" role="tab" id="tab-reply" aria-selected="false" aria-controls="panel-reply">お客様返信 20種</button>
+<button type="button" role="tab" id="tab-check" aria-selected="false" aria-controls="panel-check">公開前チェック 30</button>
+</div>
+
+<div id="panel-sns" role="tabpanel" aria-labelledby="tab-sns"><div class="tpl-grid" id="sns-grid"></div></div>
+<div id="panel-reply" role="tabpanel" aria-labelledby="tab-reply" hidden><div class="tpl-grid" id="reply-grid"></div></div>
+<div id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+<div class="check-progress">
+<span class="num" id="check-num">0 / 30</span>
+<div class="bar"><div class="fill" id="check-fill"></div></div>
+<span class="msg" id="check-msg">公開前に1つずつ確認しましょう</span>
+</div>
+<div id="check-groups"></div>
+</div>
+</section>
+
+<section class="notes" aria-label="ご利用にあたって">
+<h2>ご利用にあたって</h2>
+<ul>
+<li><b>事実は実物と合わせてください。</b>素材・サイズ・重さ・発送日数・在庫などは、実際の作品と一致しているか公開前に必ずご確認ください。</li>
+<li><b>生成文は下書きです。</b>あなたの言葉に直すことで、作品の魅力がより伝わります。特に「作った理由」と「こだわり」は、ご自身の表現に書き換えるのがおすすめです。</li>
+<li><b>売上・集客は保証しません。</b>このキットは文章作成を助ける道具であり、販売結果を約束するものではありません。</li>
+<li><b>個別相談・カスタマイズ・代筆は行いません。</b>本キットは購入者ご自身で使うテンプレート集です。作品情報の入力内容はこのブラウザの中だけで処理され、外部に送信・保存されることはありません。注文番号と端末IDは、購入確認のため認証サーバーへ送信され、次回自動で開くためにこの端末のCookieに保存されます。</li>
+</ul>
+</section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ============ 認証（BOOTH注文番号キー方式） ============
+   認証サーバーへ POST JSON {orderNumber, deviceId, ephemeral} を送り、
+   応答 {ok:true} で解錠、{ok:false, reason:'not_found'|'device_limit'}
+   で理由に応じたメッセージを表示します。2台制限の判定はサーバー側です。
+   サーバーが応答しない場合は解錠しません（fail-closed）。
+   ephemeral:true はCookieを保存できない環境（端末IDを保持できない）からの
+   一時セッションで、サーバーは端末枠を消費せずに注文番号の有効性だけを
+   確認します。これによりCookie無効時も毎回入力で継続利用できます。 */
+var AUTH_ENDPOINT = "https://script.google.com/macros/s/AKfycbwaObZ0RY4srdJpKaCPDp_QCM394rz7Aekwu8ackwSWSLAlMmn3uTAEaYOGE8GVtHtH/exec";
+
+(function(){
+var DEVICE_KEY = "handmade-kit-device-id";
+var ORDER_KEY = "handmade-kit-order-number";
+var gate = document.getElementById("auth-gate");
+var card = document.getElementById("auth-card");
+var app = document.getElementById("app");
+var form = document.getElementById("auth-form");
+var input = document.getElementById("auth-order");
+var submit = document.getElementById("auth-submit");
+var msg = document.getElementById("auth-msg");
+var busy = false;
+
+/* 端末IDと認証済み注文番号はCookieで保持する（1年・SameSite=Lax）。
+   Cookieが使えない環境では保持されず、その都度注文番号の入力で動く */
+function cookieGet(key){
+try {
+var prefix = key + "=";
+var parts = document.cookie? document.cookie.split(";"): [];
+for(var i = 0; i < parts.length; i++){
+var part = parts[i].replace(/^\s+/, "");
+if(part.indexOf(prefix) === 0){
+return decodeURIComponent(part.slice(prefix.length));
+}
+}
+} catch(e){}
+return null;
+}
+function cookieSet(key, value){
+try {
+document.cookie = key + "=" + encodeURIComponent(value) +
+"; max-age=31536000; path=/; SameSite=Lax";
+/* 書き込み直後に読み戻して、実際に保存できたかを確認する */
+return cookieGet(key) === value;
+} catch(e){ return false;}
+}
+/* Cookieで端末IDを保持できているか。保持できない環境では毎回新しい
+   端末IDになってしまうため、一時セッション（ephemeral）として認証し、
+   2台制限の枠を消費しないようにする */
+var cookiePersisted = true;
+function getDeviceId(){
+var id = cookieGet(DEVICE_KEY);
+if(!id){
+if(window.crypto && typeof window.crypto.randomUUID === "function"){
+id = window.crypto.randomUUID();
+} else {
+id = "dev-" + Date.now().toString(36) + "-" +
+Math.random().toString(36).slice(2, 10) +
+Math.random().toString(36).slice(2, 10);
+}
+cookiePersisted = cookieSet(DEVICE_KEY, id);
+}
+return id;
+}
+var deviceId = getDeviceId();
+
+function unlock(){
+gate.hidden = true;
+app.hidden = false;
+window.scrollTo(0, 0);
+}
+function showGate(){
+app.hidden = true;
+gate.hidden = false;
+}
+function setMessage(text, kind){
+msg.textContent = text || "";
+msg.className = "auth-msg" + (kind? " " + kind: "");
+}
+function setBusy(on, label){
+busy = on;
+submit.disabled = on;
+input.disabled = on;
+submit.textContent = on? (label || "確認中…"): "開始する";
+}
+function fail(text){
+setBusy(false);
+input.setAttribute("aria-invalid", "true");
+setMessage(text, "error");
+card.classList.remove("shake");
+void card.offsetWidth; /* アニメーションを再生し直す */
+card.classList.add("shake");
+input.focus();
+input.select();
+}
+function succeed(orderNumber){
+cookieSet(ORDER_KEY, orderNumber);
+setBusy(false);
+setMessage("", "");
+unlock();
+}
+
+/* 認証サーバーへ問い合わせる。結果はコールバックで返す */
+function verify(orderNumber, done){
+fetch(AUTH_ENDPOINT, {
+method: "POST",
+/* Apps ScriptはCORSプリフライトに応答しないため、本文はJSONのまま
+   text/plainで送る（サーバーは本文をJSONとして解釈する） */
+headers: {"Content-Type": "text/plain;charset=utf-8"},
+body: JSON.stringify({orderNumber: orderNumber, deviceId: deviceId, ephemeral: !cookiePersisted})
+}).then(function(res){
+return res.json().catch(function(){ return null;}).then(function(data){
+if(res.ok && data && data.ok === true){
+done({ok:true});
+} else if(data && data.ok === false){
+done({ok:false, reason: data.reason});
+} else {
+done({ok:false, reason: "network"});
+}
+});
+}).catch(function(){
+done({ok:false, reason: "network"});
+});
+}
+
+function attempt(orderNumber){
+setBusy(true);
+input.removeAttribute("aria-invalid");
+setMessage("認証を確認しています…", "status");
+verify(orderNumber, function(result){
+if(result.ok){
+succeed(orderNumber);
+} else if(result.reason === "not_found"){
+fail("注文番号が確認できません。購入直後の場合は数分待って再度お試しください。");
+} else if(result.reason === "device_limit"){
+fail("この注文番号はすでに2台で使用されています。");
+} else {
+fail("通信エラーが発生しました。接続を確認して再度お試しください。");
+}
+});
+}
+
+/* 入力は数字8桁だけに整える（貼り付け時の空白・ハイフンも除去） */
+input.addEventListener("input", function(){
+var digits = input.value.replace(/[^0-9]/g, "").slice(0, 8);
+if(input.value !== digits) input.value = digits;
+input.removeAttribute("aria-invalid");
+if(msg.className.indexOf("error") !== -1) setMessage("", "");
+});
+
+form.addEventListener("submit", function(e){
+e.preventDefault();
+if(busy) return;
+var orderNumber = input.value.replace(/[^0-9]/g, "");
+if(!/^[0-9]{8}$/.test(orderNumber)){
+fail("注文番号は8桁の数字で入力してください。");
+return;
+}
+attempt(orderNumber);
+});
+
+/* 初期判定：常に認証画面から始め、認証済みの注文番号があれば
+   サーバーへ再確認してから入る（保存値だけでは解錠しない） */
+showGate();
+var saved = cookieGet(ORDER_KEY);
+if(saved && /^[0-9]{8}$/.test(saved)){
+input.value = saved;
+attempt(saved);
+} else {
+input.focus();
+}
+})();
+</script>
+
+<script>
+"use strict";
+
+/* ============ 入力例 ============ */
+var EXAMPLE = {
+name:"淡水パールと真鍮のゆらゆらピアス",
+category:"アクセサリー・ピアス",
+shop:"",
+price:"3200",
+shippingFee:"全国一律250円（クリックポスト）",
+material:"淡水パール、真鍮（ニッケルフリー金具）",
+size:"全長約4.5cm、パール約6mm",
+color:"ホワイト×ゴールド",
+weight:"片耳約2g",
+stock:"在庫あり（残り3点）、売り切れ後は受注制作で7日ほど",
+reason:"普段の服に合わせやすく、顔まわりが明るく見えるピアスが欲しかった",
+kodawari:"パールの向きを1つずつ揃え、揺れたときに光が当たる角度に調整しています",
+scene:"仕事の日、友人とのランチ、ちょっとしたお出かけ",
+target:"シンプルだけど少し華やかにしたい方、軽いピアスを探している方",
+shipping:"注文から3〜5日以内にクリックポストで発送",
+wrapping:"簡易ラッピング無料、ギフト包装+200円",
+care:"使用後は柔らかい布で拭き、湿気の少ない場所で保管してください",
+caution:"天然素材のため形や色に個体差があります。強い衝撃や水濡れは避けてください"
+};
+var KEYS = Object.keys(EXAMPLE);
+var FIELD_ID = {
+name:"f-name", category:"f-category", shop:"f-shop", price:"f-price",
+shippingFee:"f-shipping-fee", material:"f-material", size:"f-size",
+color:"f-color", weight:"f-weight", stock:"f-stock", reason:"f-reason",
+kodawari:"f-kodawari", scene:"f-scene", target:"f-target",
+shipping:"f-shipping", wrapping:"f-wrapping", care:"f-care", caution:"f-caution"
+};
+
+function $(id){ return document.getElementById(id);}
+function readInputs(){
+var v = {};
+KEYS.forEach(function(k){ v[k] = $(FIELD_ID[k]).value.trim();});
+return v;
+}
+function fillInputs(values){
+KEYS.forEach(function(k){ $(FIELD_ID[k]).value = values[k] || "";});
+}
+function esc(s){
+return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function sentence(s){
+if(!s) return "";
+return /[。！？!?]$/.test(s)? s: s + "。";
+}
+function priceText(raw){
+if(!raw) return "";
+var digits = raw.replace(/[^0-9]/g,"");
+if(digits && /^[0-9,円\s]+$/.test(raw)){
+return Number(digits).toLocaleString("ja-JP") + "円";
+}
+return raw;
+}
+function firstClause(s){
+if(!s) return "";
+return s.split(/[、,・]/)[0].trim();
+}
+
+/* ============ 完成文の生成 ============ */
+function generate(v){
+var name = v.name || "あなたの作品";
+var shop = v.shop || "あなたのショップ";
+var price = priceText(v.price);
+var out = {};
+
+/* 商品タイトル2案 */
+var titleA = name;
+var aParts = [];
+if(v.category) aParts.push(v.category);
+if(v.color) aParts.push(v.color);
+if(aParts.length) titleA += "｜" + aParts.join(" ");
+var titleB;
+if(v.scene && v.target){
+titleB = firstClause(v.scene) + "に。" + name + "｜" + firstClause(v.target) + "へ";
+} else if(v.scene){
+titleB = firstClause(v.scene) + "に寄り添う、" + name;
+} else if(v.kodawari){
+titleB = name + "｜" + firstClause(v.kodawari);
+} else {
+titleB = name + "｜心を込めてお作りした一点";
+}
+out.title = "A案：" + titleA + "\nB案：" + titleB;
+
+/* キャッチコピー */
+var catchLines = [];
+if(v.target) catchLines.push(v.target + "へ。");
+if(v.scene) catchLines.push(v.scene + "の装いに、そっと華やぎを添える" + name + "です。");
+else if(v.reason) catchLines.push("「" + v.reason.replace(/。$/,"") + "」そんな思いから生まれた" + name + "です。");
+if(!catchLines.length) catchLines.push("毎日の中でふと目に入るたび、少し嬉しくなる" + name + "です。");
+out.catch = catchLines.join("\n");
+
+/* 商品説明文 */
+var paras = [];
+var intro = [];
+if(v.reason) intro.push("「" + v.reason.replace(/。$/,"") + "」");
+intro.push("そんな思いから生まれたのが、この" + name + "です。");
+paras.push(intro.join("\n"));
+if(v.kodawari) paras.push("■ こだわり\n" + sentence(v.kodawari) + "\nひとつひとつ手作業で仕上げているため、同じものは二つとありません。");
+if(v.scene || v.target){
+var p = [];
+if(v.scene) p.push(v.scene + "など、日々のさまざまな場面でお使いいただけます。");
+if(v.target) p.push(v.target + "に、ぜひ手に取っていただきたい一品です。");
+paras.push(p.join("\n"));
+}
+var specs = [];
+if(v.material) specs.push("・素材：" + v.material);
+if(v.size) specs.push("・サイズ：" + v.size);
+if(v.color) specs.push("・色：" + v.color);
+if(v.weight) specs.push("・重さ：" + v.weight);
+if(specs.length) paras.push("■ 仕様\n" + specs.join("\n"));
+var order = [];
+if(price) order.push("・価格：" + price);
+if(v.shippingFee) order.push("・送料：" + v.shippingFee);
+if(v.shipping) order.push("・発送：" + sentence(v.shipping).replace(/。$/,""));
+if(v.wrapping) order.push("・ラッピング：" + v.wrapping);
+if(v.stock) order.push("・在庫：" + v.stock);
+if(order.length) paras.push("■ ご注文について\n" + order.join("\n"));
+if(v.caution) paras.push("■ ご注意\n" + sentence(v.caution));
+paras.push("ご不明な点は、お気軽にメッセージでお問い合わせください。\n" + shop);
+out.description = paras.join("\n\n");
+
+/* 特徴 */
+var feats = [];
+if(v.kodawari) feats.push(sentence(v.kodawari));
+if(v.material) feats.push("素材は" + v.material + "を使用しています。");
+if(v.size || v.weight){
+var sw = [];
+if(v.size) sw.push("サイズは" + v.size);
+if(v.weight) sw.push("重さは" + v.weight);
+feats.push(sw.join("、") + "。");
+}
+if(v.color) feats.push("カラーは" + v.color + "。普段の装いに合わせやすい色合いです。");
+if(v.scene) feats.push(v.scene + "など、さまざまな場面で活躍します。");
+if(v.wrapping) feats.push("ラッピング：" + v.wrapping + "。贈り物にもおすすめです。");
+if(v.shipping) feats.push(sentence(v.shipping));
+if(!feats.length) feats.push("ひとつひとつ、心を込めて手作りしています。");
+out.features = feats.map(function(f){ return "・" + f;}).join("\n");
+
+/* FAQ 5つ */
+var faq = [];
+faq.push(["サイズや重さはどのくらいですか？",
+(v.size || v.weight)
+? [v.size? "サイズは" + v.size + "です。": "", v.weight? "重さは" + v.weight + "です。": ""].filter(Boolean).join("") + "実物に近い写真も掲載していますので、あわせてご確認ください。"
+: "商品ページの仕様欄に記載しています。測り方などご不明な点があれば、メッセージでお気軽にお尋ねください。"]);
+faq.push(["素材とお手入れ方法を教えてください。",
+[v.material? "素材は" + v.material + "です。": "", v.care? sentence(v.care): "長くお使いいただくため、使用後は汚れを落として保管してください。"].filter(Boolean).join("")]);
+faq.push(["注文してから届くまで、どのくらいかかりますか？",
+[v.shipping? sentence(v.shipping): "ご注文確認後、できるだけ早く発送いたします。",
+v.shippingFee? "送料は" + v.shippingFee + "です。": ""].filter(Boolean).join("")]);
+faq.push(["ギフト用にラッピングできますか？",
+v.wrapping? "はい。" + sentence(v.wrapping) + "ご希望の場合は、ご注文時に備考欄でお知らせください。"
+: "簡易包装でお届けします。ギフト包装をご希望の場合は、ご注文前にメッセージでご相談ください。"]);
+faq.push(["購入前に知っておく注意点はありますか？",
+[v.caution? sentence(v.caution): "ハンドメイド作品のため、写真と実物で色味が少し異なって見える場合があります。",
+v.stock? "在庫状況：" + sentence(v.stock): ""].filter(Boolean).join("")]);
+out.faq = faq.map(function(pair){ return "Q. " + pair[0] + "\nA. " + pair[1];}).join("\n\n");
+out._faqPairs = faq;
+out._feats = feats;
+
+/* SNS発売告知 */
+var sns = ["＼新作のお知らせ／", name + "が完成しました。"];
+if(v.reason) sns.push("「" + v.reason.replace(/。$/,"") + "」そんな思いから作った作品です。");
+if(v.kodawari) sns.push(sentence(v.kodawari));
+var snsMeta = [];
+if(price) snsMeta.push(price);
+if(v.shippingFee) snsMeta.push("送料 " + v.shippingFee);
+if(snsMeta.length) sns.push(snsMeta.join(" ／ "));
+sns.push("プロフィールのリンクからご覧いただけます。");
+var tags = ["#ハンドメイド"];
+if(v.category) tags.push("#" + v.category.replace(/[・\s]/g,""));
+tags.push("#ハンドメイド作家", "#新作");
+sns.push(tags.join(" "));
+out.sns = sns.join("\n");
+
+/* お礼文 */
+var thanks = [
+"このたびは" + shop + "の" + name + "をご購入いただき、誠にありがとうございます。",
+"数ある作品の中から選んでいただけたこと、心から嬉しく思います。"
+];
+if(v.shipping) thanks.push("発送は「" + v.shipping + "」を予定しております。発送が完了しましたら、あらためてご連絡いたします。");
+else thanks.push("発送の準備が整い次第、あらためてご連絡いたします。");
+if(v.care) thanks.push("お手入れについて：" + sentence(v.care));
+thanks.push("お手元に届くまで、もうしばらくお待ちくださいませ。\n" + shop);
+out.thanks = thanks.join("\n\n");
+
+return out;
+}
+
+var CARDS = [
+{key:"title", mark:"題", title:"商品タイトル 2案", sub:"検索で見つけてもらうための顔", big:true},
+{key:"catch", mark:"文", title:"キャッチコピー", sub:"ページ冒頭に置く一文", big:true},
+{key:"description", mark:"説", title:"商品説明文", sub:"そのまま貼れる本文"},
+{key:"features", mark:"特", title:"特徴の箇条書き", sub:"魅力がひと目で伝わるリスト"},
+{key:"faq", mark:"問", title:"FAQ 5つ", sub:"購入前の不安を先回りして解消"},
+{key:"sns", mark:"告", title:"SNS発売告知文", sub:"X・Instagram・Threadsに"},
+{key:"thanks", mark:"礼", title:"購入者へのお礼文", sub:"注文直後のメッセージに"}
+];
+
+var current = {}; /* 生成結果のプレーンテキスト */
+
+function renderCards(out){
+var html = CARDS.map(function(c){
+var body;
+if(c.key === "title"){
+body = out.title.split("\n").map(function(line){
+var m = line.match(/^([AB]案：)(.*)$/);
+return m? '<span class="ab">' + esc(m[1]) + "</span> " + esc(m[2]): esc(line);
+}).join("<br>");
+body = '<p class="out big">' + body + "</p>";
+} else if(c.key === "features"){
+body = '<div class="out"><ul>' + out._feats.map(function(f){ return "<li>" + esc(f) + "</li>";}).join("") + "</ul></div>";
+} else if(c.key === "faq"){
+body = '<div class="out">' + out._faqPairs.map(function(pair){
+return '<p class="q">Q. ' + esc(pair[0]) + '</p><p class="a">A. ' + esc(pair[1]) + "</p>";
+}).join("") + "</div>";
+} else {
+body = '<p class="out' + (c.big? " big": "") + '">' + esc(out[c.key]) + "</p>";
+}
+return '<article class="card">' +
+'<div class="card-head"><span class="mark">' + c.mark + "</span>" +
+"<h3>" + c.title + '<span class="sub">' + c.sub + "</span></h3>" +
+'<span class="count">' + out[c.key].length + "文字</span>" +
+'<button type="button" class="copy" data-copy-card="' + c.key + '">コピー</button></div>' +
+body + "</article>";
+}).join("");
+$("cards").innerHTML = html;
+}
+
+/* ============ SNS投稿14日分 ============ */
+function snsTemplates(v){
+var name = v.name || "新作";
+var price = priceText(v.price);
+var shop = v.shop || "あなたのショップ";
+var scene = v.scene || "日々の暮らし";
+var target = v.target || "ハンドメイドが好きな方";
+var tags = "#ハンドメイド " + (v.category? "#" + v.category.replace(/[・\s]/g,"") + " ": "") + "#ハンドメイド作家";
+return [
+["発売告知","＼新作のお知らせ／\n" + name + "、本日より販売を開始しました。" + (price? "\n" + price + (v.shippingFee? "（送料 " + v.shippingFee + "）": ""): "") + "\nプロフィールのリンクからご覧ください。\n" + tags],
+["作った理由","この作品を作ったきっかけは、" + (v.reason? "「" + v.reason.replace(/。$/,"") + "」と思ったこと": "日常の中でふと感じた小さな願い") + "でした。\n" + name + "に、その思いを込めています。\n" + tags],
+["こだわり紹介","制作で一番こだわっているのは、" + (v.kodawari? sentence(v.kodawari): "細部まで手を抜かないこと") + "\n写真では伝わりきらない部分も、手に取っていただけたら嬉しいです。\n" + tags],
+["使う場面","" + scene + "。\n" + name + "は、そんな場面に寄り添う作品です。\nあなたの日常にも、そっと加えてみませんか。\n" + tags],
+["素材紹介","素材は" + (v.material || "こだわって選んだ素材") + "。\n素材の質感を活かすため、仕上げはできるだけシンプルにしています。\n" + tags],
+["サイズ感","サイズは" + (v.size || "商品ページに記載") + (v.weight? "、重さは" + v.weight: "") + "。\n実際に使ったときのイメージが伝わるよう、着用・使用写真も掲載しています。\n" + tags],
+["こんな方に","" + target + "へ。\n" + name + "は、そんなあなたのために作りました。\n" + tags],
+["制作風景","今日の制作風景。\n" + name + "は、ひとつひとつ手作業で仕上げています。\n完成までもう少し、お楽しみに。\n" + tags],
+["ラッピング","お届けの際は" + (v.wrapping || "丁寧に梱包してお送りします") + "。\n開ける瞬間も楽しんでいただけるよう、心を込めて包んでいます。\n" + tags],
+["よくある質問","よくいただくご質問にお答えします。\n発送は" + (v.shipping || "ご注文確認後、順次") + "。\nその他のご質問も、コメントやメッセージでお気軽にどうぞ。\n" + tags],
+["在庫のお知らせ","" + name + "の在庫状況：" + (v.stock || "販売中です") + "。\n気になっている方は、お早めにチェックしてみてください。\n" + tags],
+["お手入れ","長く使っていただくためのお手入れ方法。\n" + (v.care? sentence(v.care): "使用後は汚れを落とし、保管場所にご注意ください。") + "\n大切に使っていただけたら嬉しいです。\n" + tags],
+["ギフト提案","大切な方への贈り物に、" + name + "はいかがですか。\n" + (v.wrapping? sentence(v.wrapping): "ギフト包装も承っています。") + "\n" + tags],
+["感謝と再告知","いつも" + shop + "をご覧いただきありがとうございます。\n" + name + "は引き続き販売中です。" + (price? "（" + price + "）": "") + "\nこれからも、日常に寄り添う作品をお届けしていきます。\n" + tags]
+];
+}
+
+/* ============ お客様返信20種 ============ */
+function replyTemplates(v){
+var name = v.name || "作品";
+var shop = v.shop || "あなたのショップ";
+var ship = v.shipping || "ご注文確認後、順次発送";
+return [
+["購入直後のお礼","○○様\nこのたびは" + name + "をご購入いただき、誠にありがとうございます。\n発送は「" + ship + "」を予定しております。発送完了後にあらためてご連絡いたしますので、もうしばらくお待ちくださいませ。\n" + shop],
+["発送完了のご連絡","○○様\nお待たせいたしました。本日、" + name + "を発送いたしました。\nお手元に届くまで今しばらくお待ちください。無事にお届けできますように。\n" + shop],
+["発送遅延のお詫び","○○様\n発送が予定より遅れており、誠に申し訳ございません。\n現在、丁寧に仕上げを進めております。○月○日頃の発送を予定しておりますので、もうしばらくお待ちいただけますと幸いです。\n" + shop],
+["在庫の確認","お問い合わせありがとうございます。\n" + name + "は現在" + (v.stock || "在庫がございます") + "。\nご検討いただけますと嬉しいです。ほかにご不明な点があればお気軽にどうぞ。\n" + shop],
+["再販予定のご案内","お問い合わせありがとうございます。\n" + name + "の再販は○月頃を予定しております。販売開始の際はSNSとショップページでお知らせいたしますので、よろしければフォローしてお待ちください。\n" + shop],
+["サイズのご相談","ご相談ありがとうございます。\nサイズは" + (v.size || "商品ページ記載のとおり") + (v.weight? "、重さは" + v.weight: "") + "です。\n普段お使いのものと比べていただくとイメージしやすいかと思います。測り方で迷われたら、お気軽にご質問ください。\n" + shop],
+["素材・アレルギーの確認","お問い合わせありがとうございます。\n素材は" + (v.material || "商品ページに記載の素材") + "です。\nアレルギーの有無は個人差があるため、ご心配な場合はご使用をお控えいただくか、短時間からお試しください。\n" + shop],
+["ラッピングのご希望","ご希望ありがとうございます。\n" + (v.wrapping? sentence(v.wrapping): "ラッピングを承っております。") + "\nご注文時の備考欄に「ラッピング希望」とご記入いただければ対応いたします。\n" + shop],
+["ギフトメッセージ","承知いたしました。メッセージカードを同封いたします。\nお入れする文面をこのメッセージでお送りください。なお、金額の分かる明細は同封いたしませんのでご安心ください。\n" + shop],
+["お届け先の変更","ご連絡ありがとうございます。\n発送前であればお届け先の変更が可能です。新しいご住所とお名前をお送りください。発送済みの場合は配送業者へのご連絡をお願いする場合がございます。\n" + shop],
+["キャンセルのご希望","ご連絡ありがとうございます。\n発送前であればキャンセルを承ります。お手続きを進めますので、ご注文番号をお知らせください。\nまたのご縁がございましたら嬉しいです。\n" + shop],
+["返品・交換のご相談","ご連絡ありがとうございます。\n商品の状態を確認させていただきたいため、到着時の写真と状況をお送りいただけますでしょうか。確認後、交換または返品のご案内をいたします。\n" + shop],
+["破損・不良で届いた場合","このたびはご迷惑をおかけし、誠に申し訳ございません。\n破損箇所の写真をお送りいただけますでしょうか。代替品の発送、または返金にて対応させていただきます。\n" + shop],
+["商品が届かない場合","ご連絡ありがとうございます。ご心配をおかけしております。\n配送状況を確認いたしますので、ご注文番号をお知らせください。確認でき次第、すぐにご連絡いたします。\n" + shop],
+["レビューへのお礼","温かいレビューをありがとうございます。\nお喜びいただけたことが何よりの励みになります。これからも心を込めて制作してまいりますので、またご覧いただけたら嬉しいです。\n" + shop],
+["リピート購入のお礼","○○様\n再びご購入いただき、本当にありがとうございます。\n前回の作品も大切に使っていただけていると嬉しいです。今回も心を込めてお届けいたします。\n" + shop],
+["オーダーのご相談","ご相談ありがとうございます。\n現在、個別オーダーは" + "受付状況により対応が変わるため" + "、ご希望の内容を詳しくお聞かせいただけますでしょうか。制作可否と納期を確認してご連絡いたします。\n" + shop],
+["価格交渉への返答","ご検討ありがとうございます。\n素材と制作時間を考えた価格のため、お値引きは難しい状況です。ご理解いただけますと幸いです。\nほかにご不明な点があればお気軽にどうぞ。\n" + shop],
+["まとめ買いのご相談","ご相談ありがとうございます。\n複数点のご購入の場合、同梱発送で送料をまとめられる場合がございます。ご希望の点数をお知らせいただければ、合計金額をご案内いたします。\n" + shop],
+["返信が遅れたお詫び","お返事が遅くなり、誠に申し訳ございません。\nお問い合わせの件、以下にご回答いたします。\n（ここに回答を記入）\nほかにご不明な点がございましたら、お気軽にご連絡ください。\n" + shop]
+];
+}
+
+/* ============ 公開前チェック30項目 ============ */
+var CHECKLIST = [
+["写真",[
+"1枚目の写真で作品の全体がはっきり分かる",
+"明るい場所で撮り、色味が実物に近い",
+"サイズ感が分かる写真（手や定規と一緒など）がある",
+"使う場面・着用イメージの写真がある",
+"細部や質感が分かるアップ写真がある",
+"背景がごちゃごちゃせず、作品が主役になっている"
+]],
+["タイトル・説明文",[
+"タイトルに作品名とカテゴリが入っている",
+"キャッチコピーが冒頭にある",
+"作った理由・こだわりが自分の言葉で書かれている",
+"素材・サイズ・色・重さが正確に書かれている",
+"おすすめしたい人・使う場面が書かれている",
+"誤字脱字を声に出して読み直した"
+]],
+["価格・送料",[
+"価格に材料費・作業時間・手数料が含まれている",
+"送料が実際の配送料金と合っている",
+"価格と送料の合計が購入者に分かりやすい",
+"ラッピング料金の有無が明記されている",
+"セールやクーポンの条件を確認した",
+"赤字にならない価格設定になっている"
+]],
+["発送・在庫",[
+"発送方法と日数が実際に守れる内容になっている",
+"梱包材が手元に揃っている",
+"在庫数が実際の個数と合っている",
+"受注制作の場合、制作日数が明記されている",
+"土日祝の発送可否が書かれている",
+"海外発送の可否を設定した"
+]],
+["最終確認",[
+"注意点（個体差・お手入れ）が書かれている",
+"返品・交換の条件を確認した",
+"FAQで購入前の不安に答えられている",
+"スマホでページを開いて表示を確認した",
+"購入者へのお礼文の準備ができている",
+"SNS告知文を用意した"
+]]
+];
+
+function renderChecklist(){
+var n = 0;
+$("check-groups").innerHTML = CHECKLIST.map(function(group){
+var items = group[1].map(function(text){
+n++;
+return '<label class="check"><input type="checkbox" class="check-input" aria-label="' + esc(text) + '"><span>' + esc(text) + "</span></label>";
+}).join("");
+return '<div class="check-group"><h3>' + esc(group[0]) + '</h3><div class="checks">' + items + "</div></div>";
+}).join("");
+document.querySelectorAll(".check-input").forEach(function(box){
+box.addEventListener("change", updateCheckProgress);
+});
+updateCheckProgress();
+}
+function updateCheckProgress(){
+var boxes = document.querySelectorAll(".check-input");
+var done = 0;
+boxes.forEach(function(b){ if(b.checked) done++;});
+$("check-num").textContent = done + " / 30";
+$("check-fill").style.width = (done / 30 * 100) + "%";
+$("check-msg").textContent =
+done === 30? "全部チェックできました。公開しましょう":
+done >= 20? "あと少し。最後まで確認しましょう":
+done >= 1? "いいペースです。その調子で":
+"公開前に1つずつ確認しましょう";
+}
+
+/* ============ テンプレート描画 ============ */
+var snsTexts = [], replyTexts = [];
+function renderTemplates(v){
+var sns = snsTemplates(v);
+snsTexts = sns.map(function(t){ return t[1];});
+$("sns-grid").innerHTML = sns.map(function(t, i){
+return '<article class="tpl"><div class="tpl-head"><span class="day">Day ' + (i + 1) + "</span><h3>" + esc(t[0]) + "</h3>" +
+'<button type="button" class="copy" data-copy-sns="' + i + '">コピー</button></div><p>' + esc(t[1]) + "</p></article>";
+}).join("");
+var replies = replyTemplates(v);
+replyTexts = replies.map(function(t){ return t[1];});
+$("reply-grid").innerHTML = replies.map(function(t, i){
+return '<article class="tpl"><div class="tpl-head"><span class="day">' + (i + 1) + "</span><h3>" + esc(t[0]) + "</h3>" +
+'<button type="button" class="copy" data-copy-reply="' + i + '">コピー</button></div><p>' + esc(t[1]) + "</p></article>";
+}).join("");
+}
+
+/* ============ コピー ============ */
+var toastTimer = null;
+function showToast(msg){
+var toast = $("toast");
+toast.textContent = msg;
+toast.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function(){ toast.classList.remove("show");}, 2200);
+}
+function copyText(text, btn, label){
+function done(){
+showToast((label || "文章") + "をコピーしました");
+if(btn){
+var original = btn.textContent;
+btn.textContent = "コピー済み ✓";
+btn.classList.add("copied");
+setTimeout(function(){ btn.textContent = original; btn.classList.remove("copied");}, 1800);
+}
+}
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = text;
+ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy"); done();}
+catch(e){ showToast("コピーできませんでした。文章を選択してコピーしてください");}
+document.body.removeChild(ta);
+}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, fallback);
+} else {
+fallback();
+}
+}
+function allText(){
+var v = readInputs();
+var title = v.name || "あなたの作品";
+return title + "｜販売ページ完成文\n\n" + CARDS.map(function(c){
+return "■ " + c.title + "\n" + current[c.key];
+}).join("\n\n");
+}
+
+/* ============ 更新 ============ */
+function update(){
+var v = readInputs();
+var out = generate(v);
+current = out;
+renderCards(out);
+renderTemplates(v);
+var filled = KEYS.filter(function(k){ return v[k]!== "";}).length;
+$("meter-text").textContent = filled + " / " + KEYS.length;
+$("meter-fill").style.width = (filled / KEYS.length * 100) + "%";
+}
+
+/* ============ イベント ============ */
+$("form").addEventListener("input", update);
+$("form").addEventListener("submit", function(e){ e.preventDefault();});
+
+document.addEventListener("click", function(e){
+var btn = e.target.closest("button");
+if(!btn) return;
+if(btn.dataset.copyCard){
+var card = CARDS.filter(function(c){ return c.key === btn.dataset.copyCard;})[0];
+copyText(current[btn.dataset.copyCard], btn, card? card.title: "文章");
+} else if(btn.dataset.copySns!== undefined && btn.hasAttribute("data-copy-sns")){
+copyText(snsTexts[Number(btn.dataset.copySns)], btn, "SNS投稿文");
+} else if(btn.hasAttribute("data-copy-reply")){
+copyText(replyTexts[Number(btn.dataset.copyReply)], btn, "返信文");
+}
+});
+
+$("btn-example").addEventListener("click", function(){
+fillInputs(EXAMPLE); update(); showToast("入力例に戻しました");
+});
+$("btn-clear").addEventListener("click", function(){
+fillInputs({}); update(); showToast("すべて空にしました");
+$("f-name").focus();
+});
+$("btn-copy-all").addEventListener("click", function(){
+copyText(allText(), this, "完成文すべて");
+});
+$("btn-download").addEventListener("click", function(){
+var blob = new Blob([allText()], {type:"text/plain;charset=utf-8"});
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = "ハンドメイド販売ページ完成文.txt";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(function(){ URL.revokeObjectURL(url);}, 1000);
+showToast("テキストファイルを保存しました");
+});
+
+/* タブ切替 */
+var TABS = [["tab-sns","panel-sns"],["tab-reply","panel-reply"],["tab-check","panel-check"]];
+TABS.forEach(function(pair){
+$(pair[0]).addEventListener("click", function(){
+TABS.forEach(function(p){
+$(p[0]).setAttribute("aria-selected", p[0] === pair[0]? "true": "false");
+$(p[1]).hidden = p[1]!== pair[1];
+});
+});
+});
+
+/* 初期表示 */
+fillInputs(EXAMPLE);
+renderChecklist();
+update();
+</script>
+</body>
+</html>
