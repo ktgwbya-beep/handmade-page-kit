@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>確定申告ツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f7f1e5; --paper:#fffdf7; --paper2:#f1e7d3; --ink:#3d2c20; --muted:#7a6653;
+  --line:#e0d2ba; --green:#1f4d3a; --green2:#2c6b50; --terra:#c25e3a; --brown:#5b3a29;
+  --gold:#b98a2f; --soft-green:#e3efe6; --soft-terra:#f7e3d8; --shadow:0 10px 30px rgba(91,58,41,.10);
+  --bar:#1f4d3a; --bar-ink:#fff8ec;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1d1a15;--paper:#29241d;--paper2:#332c22;--ink:#f0e6d6;--muted:#b8a88f;--line:#4a3f30;
+  --green:#7fc7a5;--green2:#9fd8bc;--terra:#e08a63;--brown:#d9b48f;--gold:#d9ae5f;
+  --soft-green:#24382e;--soft-terra:#3d2b22;--shadow:0 10px 30px rgba(0,0,0,.35);--bar:#173d2e;--bar-ink:#fff8ec;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;line-height:1.65;
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input,select{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+header.hero{padding:26px 4px 8px}
+.eyebrow{color:var(--terra);font-weight:900;letter-spacing:.14em;font-size:.78rem}
+h1{font-family:"Shippori Mincho",serif;font-size:clamp(1.9rem,5.4vw,3.1rem);line-height:1.25;margin:.25em 0 .35em;color:var(--green)}
+.lead{max-width:760px;color:var(--muted);margin:0}
+.notice{margin-top:16px;background:var(--soft-terra);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:.9rem}
+.notice b{color:var(--terra)}
+.sample-note{margin-top:12px;background:var(--soft-green);border:1px dashed var(--green2);border-radius:14px;padding:10px 16px;font-size:.9rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px}
+.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:10px 20px;font-weight:700;box-shadow:var(--shadow)}
+.btn.primary{background:var(--green);color:#fff8ec;border-color:var(--green)}
+@media(prefers-color-scheme:dark){.btn.primary{color:#173d2e}}
+.btn:active{transform:translateY(1px)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.85fr);gap:20px;align-items:start;margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:20px}
+.card h2{font-family:"Shippori Mincho",serif;color:var(--green);font-size:1.28rem;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.step{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--terra);color:#fff;font-family:"Zen Kaku Gothic New";font-size:.95rem;font-weight:900;flex:none}
+.card .sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.fields{grid-template-columns:1fr}}
+.field label{display:block;font-weight:700;font-size:.92rem;margin-bottom:5px}
+.field .hint{font-weight:400;color:var(--muted);font-size:.8rem;display:block}
+.input-wrap{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.input-wrap:focus-within{border-color:var(--green2);outline:2px solid var(--soft-green)}
+.input-wrap input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);min-height:46px;text-align:right;font-weight:700;font-size:1.05rem;outline:none}
+.unit{color:var(--muted);font-size:.85rem;flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:560px){.seg{grid-template-columns:1fr}}
+.seg label{border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--bg);min-height:44px}
+.seg input{accent-color:var(--green);width:18px;height:18px;vertical-align:-3px}
+.seg label:has(input:checked){border-color:var(--green);background:var(--soft-green)}
+.seg .t{font-weight:900}
+.seg .d{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.exp-head,.exp-row{display:grid;grid-template-columns:minmax(86px,1fr) minmax(110px,1.2fr) 76px;gap:8px;align-items:center}
+.exp-head{color:var(--muted);font-size:.8rem;font-weight:700;padding:0 2px 6px}
+.exp-row{padding:7px 0;border-top:1px dashed var(--line)}
+.exp-row .name{font-weight:700;font-size:.92rem}
+.exp-row .eff{display:block;color:var(--muted);font-size:.75rem;font-weight:400}
+.ratio-wrap{display:flex;align-items:center;gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 8px}
+.ratio-wrap input{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);min-height:46px;text-align:right;font-weight:700;outline:none}
+.exp-total{display:flex;justify-content:space-between;gap:12px;background:var(--paper2);border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:900}
+.blue-box{margin-top:16px;background:var(--soft-green);border-radius:14px;padding:14px}
+.blue-box h3{margin:0 0 10px;font-size:1rem;color:var(--green)}
+.hidden{display:none!important}
+.result-card{position:sticky;top:14px}
+@media(max-width:900px){.result-card{position:static}}
+.big-result{text-align:center;background:var(--green);color:#fff8ec;border-radius:16px;padding:18px 14px;margin-bottom:16px}
+@media(prefers-color-scheme:dark){.big-result{background:#173d2e}}
+.big-result .label{font-size:.9rem;opacity:.9}
+.big-result .amount{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+.big-result .note{font-size:.82rem;opacity:.88}
+.rows{margin:0}
+.row{display:flex;justify-content:space-between;gap:14px;padding:8px 2px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.row .k{color:var(--muted)}
+.row .v{font-weight:700;text-align:right;white-space:nowrap}
+.row.total{border-bottom:2px solid var(--terra);font-weight:900}
+.row.total .k{color:var(--ink)}
+.row .small{display:block;color:var(--muted);font-size:.78rem;font-weight:400;white-space:normal}
+h3.mini{color:var(--brown);margin:18px 0 4px;font-size:1rem}
+.warn{background:var(--soft-terra);border-radius:12px;padding:11px 14px;font-size:.88rem;margin-top:14px}
+.info{background:var(--soft-green);border-radius:12px;padding:11px 14px;font-size:.88rem;margin-top:14px}
+.guide-row{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,1.4fr) minmax(110px,.6fr);gap:12px;padding:10px 2px;border-bottom:1px dashed var(--line);align-items:baseline}
+.guide-row .where{font-weight:900;color:var(--green);font-size:.9rem}
+.guide-row .what{font-size:.93rem}
+.guide-row .amt{font-weight:900;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){
+  .guide-row{grid-template-columns:minmax(0,1fr) auto}
+  .guide-row .where{grid-column:1/-1}
+}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{padding:9px 0 9px 34px;position:relative;border-bottom:1px dashed var(--line)}
+.checklist li::before{content:"☐";position:absolute;left:4px;top:7px;color:var(--terra);font-size:1.15rem}
+.checklist .d{color:var(--muted);font-size:.86rem;display:block}
+.timeline{list-style:none;margin:0;padding:0;counter-reset:tl}
+.timeline li{position:relative;padding:0 0 18px 44px}
+.timeline li::before{counter-increment:tl;content:counter(tl);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff8ec;display:flex;align-items:center;justify-content:center;font-weight:900}
+.timeline li::after{content:"";position:absolute;left:14px;top:34px;bottom:2px;width:2px;background:var(--line)}
+.timeline li:last-child::after{display:none}
+.timeline b{color:var(--green)}
+.timeline p{margin:2px 0;color:var(--muted);font-size:.93rem}
+textarea#summary{width:100%;min-height:170px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:14px;line-height:1.7;resize:vertical}
+.copy-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#copyMsg{color:var(--green);font-weight:700;font-size:.9rem}
+footer{color:var(--muted);font-size:.86rem;padding:6px 4px 0}
+.bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);color:var(--bar-ink);
+  padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+.bottom-inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.bottom-bar .bl{font-size:.85rem;opacity:.92}
+.bottom-bar .ba{font-size:1.45rem;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bottom-bar .br{text-align:right;font-size:.82rem;opacity:.92}
+@media(max-width:560px){.bottom-bar .br{display:none}.bottom-bar .ba{font-size:1.3rem}}
+
+  /* ---------- 認証画面（BOOTH注文番号キー） ---------- */
+  .auth-gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;
+    padding:28px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .auth-gate[hidden]{display:none}
+  #app[hidden]{display:none}
+  .auth-card{width:100%;max-width:460px;min-width:0;background:#fffaf0;
+    border:1px solid #e2d3ba;border-radius:22px;box-shadow:0 6px 24px rgba(91,66,50,.12);
+    padding:38px 34px 30px;text-align:center}
+  .auth-mark{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;
+    background:#e3efe6;border:1px solid #c4d6c4;color:#1f4d3a;
+    font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;font-weight:900;font-size:23px;
+    display:grid;place-items:center}
+  .auth-title{font-size:clamp(22px,6vw,27px);line-height:1.45;margin:0 0 10px;font-weight:900;color:#1f4d3a}
+  .auth-desc{margin:0 auto;color:#7d6c58;font-size:14.5px;max-width:26em}
+  .auth-form{margin-top:24px;text-align:left}
+  .auth-form label{display:block;font-size:13px;font-weight:700;color:#7a5a3a;margin-bottom:7px}
+  .auth-form label .hint{font-weight:400;color:#7d6c58;font-size:11.5px;margin-left:6px}
+  .auth-input{width:100%;height:58px;border:1.5px solid #e2d3ba;border-radius:12px;background:#fff;
+    text-align:center;font:inherit;font-size:22px;font-weight:700;letter-spacing:.32em;text-indent:.32em;
+    color:#2e2419;font-variant-numeric:tabular-nums;box-sizing:border-box}
+  .auth-input::placeholder{font-size:16px;font-weight:400;letter-spacing:.18em;text-indent:.18em;color:#b9a78f}
+  .auth-input:focus{outline:2px solid #1f4d3a;outline-offset:1px;border-color:#1f4d3a}
+  .auth-input[aria-invalid=true]{border-color:#c25e3a}
+  .auth-btn{width:100%;margin-top:14px;min-height:54px;font:inherit;font-size:16px;font-weight:900;
+    border:none;border-radius:999px;background:#1f4d3a;color:#fdf6e9;cursor:pointer}
+  .auth-btn:disabled{opacity:.65;cursor:wait}
+  .auth-msg{min-height:1.65em;margin:14px 0 0;font-size:13.5px;font-weight:700;line-height:1.65}
+  .auth-msg.error{color:#a03d1c}
+  .auth-msg.status{color:#7d6c58}
+  .auth-note{margin:18px 0 0;padding-top:16px;border-top:1px dashed #e2d3ba;
+    color:#7d6c58;font-size:12.5px;line-height:1.75;text-align:left}
+  @keyframes auth-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .auth-card.shake{animation:auth-shake .28s ease-in-out 2}
+  @media (prefers-reduced-motion:reduce){.auth-card.shake{animation:none}}
+  @media (max-width:430px){.auth-card{padding:30px 20px 24px}.auth-input{font-size:21px;letter-spacing:.24em;text-indent:.24em}}
+</style>
+</head>
+<body>
+<!-- ===== 認証画面（BOOTH注文番号キー） ===== -->
+<div class="auth-gate" id="auth-gate">
+  <div class="auth-card" id="auth-card">
+    <div class="auth-mark" aria-hidden="true">鍵</div>
+    <h1 class="auth-title">確定申告ツール</h1>
+    <p class="auth-desc">BOOTHの注文番号（8桁）を入力してください。購入後、反映まで数分かかる場合があります。</p>
+    <form class="auth-form" id="auth-form" autocomplete="off" novalidate>
+      <label for="auth-order">注文番号<span class="hint">半角数字8桁</span></label>
+      <input class="auth-input" type="text" id="auth-order" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="12345678" autocomplete="one-time-code" aria-describedby="auth-msg">
+      <button class="auth-btn" id="auth-submit" type="submit">開始する</button>
+      <p class="auth-msg" id="auth-msg" role="alert" aria-live="polite"></p>
+    </form>
+    <p class="auth-note">注文番号は、BOOTHの購入完了メールや購入履歴でご確認いただけます。1つの注文番号で使えるのは2台までです。次回からは、この端末で自動で開きます（ブラウザのCookieを無効にしている場合は、毎回入力が必要です）。入力した金額などの情報はこの端末の中だけで処理され、外部へ送信されません。</p>
+    <noscript><p class="auth-msg error">このツールを使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+  </div>
+</div>
+
+<div id="app" hidden>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">令和8年分（2026年分）対応・概算シミュレーション</div>
+  <h1>確定申告ツール</h1>
+  <p class="lead">会社員＋副業（雑所得／事業所得）と、給与のない個人事業主の簡易ケース向け。収入・経費・控除を入れると、所得税の納付／還付の目安、住民税の目安、申告書のどの欄に書くかまで一気に分かります。入力内容はこの端末の中だけで計算し、外部へ送信しません。</p>
+  <div class="notice"><b>ご注意：</b>本ツールは一般情報に基づく概算で、税務相談ではありません。実際の税額は所得区分の判定や控除の適用条件などで変わります。事業所得か雑所得かの判定など迷う場合は、税務署・税理士にご相談ください。消費税（インボイス・課税事業者の判定）は対象外です。制度は令和8年分時点の内容です。</div>
+  <div class="sample-note" id="sampleNote">いまは<b>架空サンプル</b>（本業給与450万円・副業雑所得60万円・経費15万円・ふるさと納税3万円）を表示中です。自分の数字に書き換えるか、全クリアしてから入力してください。</div>
+  <div class="toolbar">
+    <button class="btn primary" id="sampleBtn" type="button">架空サンプルを入力</button>
+    <button class="btn" id="clearBtn" type="button">全クリア</button>
+    <a class="btn" href="#guide" style="text-decoration:none;display:inline-flex;align-items:center">転記ガイドへ</a>
+    <a class="btn" href="#docs" style="text-decoration:none;display:inline-flex;align-items:center">必要書類へ</a>
+  </div>
+</header>
+
+<div class="grid">
+<div>
+  <section class="card">
+    <h2><span class="step">1</span>本業の給与（源泉徴収票の数字）</h2>
+    <p class="sub">給与がない個人事業主の方は、ここは空欄のままでOKです。</p>
+    <div class="fields">
+      <div class="field"><label for="salary">給与収入（支払金額）<span class="hint">源泉徴収票の「支払金額」</span></label>
+        <div class="input-wrap"><input id="salary" inputmode="numeric" value="4,500,000"><span class="unit">円</span></div></div>
+      <div class="field"><label for="salarySocial">社会保険料<span class="hint">源泉徴収票の「社会保険料等の金額」。空欄なら給与の約14.5%で概算します</span></label>
+        <div class="input-wrap"><input id="salarySocial" inputmode="numeric" placeholder="空欄で概算"><span class="unit">円</span></div></div>
+      <div class="field"><label for="salaryWithhold">源泉徴収税額<span class="hint">源泉徴収票の「源泉徴収税額」</span></label>
+        <div class="input-wrap"><input id="salaryWithhold" inputmode="numeric" value="90,000"><span class="unit">円</span></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span>副業・事業の収入と経費</h2>
+    <p class="sub">所得区分を選んでください。継続性・営利性などから事業と認められる場合は事業所得、そうでなければ雑所得が目安です（判定に迷う場合は税務署へ）。</p>
+    <div class="seg" role="radiogroup" aria-label="所得区分">
+      <label><input type="radio" name="kind" value="misc" checked> <span class="t">雑所得</span><span class="d">副業の多くはこちら。赤字は給与と相殺できません</span></label>
+      <label><input type="radio" name="kind" value="white"> <span class="t">事業所得・白色</span><span class="d">開業届を出して事業として行う場合</span></label>
+      <label><input type="radio" name="kind" value="blue"> <span class="t">事業所得・青色</span><span class="d">青色申告の承認を受けている場合</span></label>
+    </div>
+    <div class="fields" style="margin-top:16px">
+      <div class="field"><label for="revenue">売上・収入<span class="hint">1年分の合計（税込で受け取った額）</span></label>
+        <div class="input-wrap"><input id="revenue" inputmode="numeric" value="600,000"><span class="unit">円</span></div></div>
+      <div class="field"><label for="sideWithhold">源泉徴収された額<span class="hint">支払調書等で差し引かれていた所得税</span></label>
+        <div class="input-wrap"><input id="sideWithhold" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+    </div>
+
+    <h3 class="mini">経費の内訳</h3>
+    <p class="sub">自宅の家賃・通信費など仕事と生活が混ざるものは、「仕事の割合」に家事按分の割合（例：30%）を入れてください。</p>
+    <div class="exp-head"><span>科目</span><span>金額</span><span>仕事の割合</span></div>
+    <div id="expenses"></div>
+    <div class="exp-total"><span>経費合計（按分後）</span><span id="expTotal">0円</span></div>
+
+    <div class="blue-box hidden" id="blueBox">
+      <h3>青色申告特別控除</h3>
+      <div class="seg">
+        <label><input type="radio" name="blue" value="650000" checked> <span class="t">65万円</span><span class="d">複式簿記＋e-Tax申告（または電子帳簿保存）</span></label>
+        <label><input type="radio" name="blue" value="550000"> <span class="t">55万円</span><span class="d">複式簿記・紙で提出</span></label>
+        <label><input type="radio" name="blue" value="100000"> <span class="t">10万円</span><span class="d">簡易簿記</span></label>
+      </div>
+      <p class="sub" style="margin:10px 0 0">控除額は事業所得の範囲までしか差し引けません（所得が控除額未満なら所得まで）。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span>所得控除・税額控除</h2>
+    <p class="sub">当てはまるものだけ入力してください。保険料控除は「支払額」ではなく、控除証明書等で計算した「控除額」を直接入れます。</p>
+    <div class="fields">
+      <div class="field"><label for="otherSocial">社会保険料（給与分とは別枠）<span class="hint">国民年金・国民健康保険・任意継続など自分で払った分</span></label>
+        <div class="input-wrap"><input id="otherSocial" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+      <div class="field"><label for="mutual">小規模企業共済等掛金<span class="hint">iDeCo・小規模企業共済の掛金合計</span></label>
+        <div class="input-wrap"><input id="mutual" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+      <div class="field"><label for="life">生命保険料控除額<span class="hint">控除額を直接入力（上限12万円）</span></label>
+        <div class="input-wrap"><input id="life" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+      <div class="field"><label for="quake">地震保険料控除額<span class="hint">控除額を直接入力（上限5万円）</span></label>
+        <div class="input-wrap"><input id="quake" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+      <div class="field"><label for="family">配偶者・扶養控除の合計<span class="hint">配偶者控除・配偶者特別控除・扶養控除等の合計を直接入力</span></label>
+        <div class="input-wrap"><input id="family" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+      <div class="field"><label for="housing">住宅借入金等特別控除額<span class="hint">住宅ローン控除の額（任意・直接入力）</span></label>
+        <div class="input-wrap"><input id="housing" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+      <div class="field"><label for="medicalPaid">医療費の支払額<span class="hint">1年分。10万円（または総所得の5%）を超えた分が控除対象</span></label>
+        <div class="input-wrap"><input id="medicalPaid" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+      <div class="field"><label for="medicalBack">保険金等で補填された額<span class="hint">高額療養費・医療保険の給付金など</span></label>
+        <div class="input-wrap"><input id="medicalBack" inputmode="numeric" placeholder="0"><span class="unit">円</span></div></div>
+      <div class="field"><label for="donation">寄附金（ふるさと納税等）<span class="hint">寄附額−2,000円が控除対象（上限は総所得の40%）</span></label>
+        <div class="input-wrap"><input id="donation" inputmode="numeric" value="30,000"><span class="unit">円</span></div></div>
+    </div>
+  </section>
+</div>
+
+<aside>
+  <section class="card result-card" aria-live="polite">
+    <h2>計算結果（令和8年分）</h2>
+    <p class="sub">入力すると自動で再計算します。</p>
+    <div class="big-result">
+      <div class="label" id="bigLabel">納付の目安</div>
+      <div class="amount" id="bigAmount">0円</div>
+      <div class="note" id="bigNote">所得税＋復興特別所得税から源泉徴収分を差し引いた額</div>
+    </div>
+    <div id="resultRows"></div>
+    <div id="resultNotes"></div>
+  </section>
+</aside>
+</div>
+
+<section class="card" id="guide">
+  <h2><span class="step">4</span>申告書への転記ガイド</h2>
+  <p class="sub">計算した金額が、確定申告書・収支内訳書・青色申告決算書のどの欄に入るかの一覧です。e-Taxで入力する場合も、画面の項目名はおおむね同じです。</p>
+  <div id="guideRows"></div>
+</section>
+
+<section class="card" id="docs">
+  <h2><span class="step">5</span>必要書類チェックリスト</h2>
+  <p class="sub">入力内容に応じて必要なものだけを表示しています。</p>
+  <ul class="checklist" id="docList"></ul>
+</section>
+
+<section class="card">
+  <h2><span class="step">6</span>申告の手順と期限</h2>
+  <p class="sub">令和8年分（2026年分）の確定申告は、<b>2027年2月16日〜3月15日</b>が申告・納付の期限です。</p>
+  <ol class="timeline">
+    <li><b>書類を集める（1月〜2月上旬）</b><p>源泉徴収票・支払調書・控除証明書は1月中に届くものが多いです。経費の領収書・明細もこの時期に整理しておくと楽です。</p></li>
+    <li><b>申告書を作る</b><p>国税庁の「確定申告書等作成コーナー」で入力するのが確実です。上の転記ガイドの金額をそのまま使えます。青色65万円控除にはe-Tax申告（または電子帳簿保存）が必要です。</p></li>
+    <li><b>提出する（2月16日〜3月15日）</b><p>e-Tax（マイナンバーカード＋スマホ／ICカードリーダー）、郵送、税務署窓口のいずれか。還付申告だけなら2月16日より前でも提出できます。</p></li>
+    <li><b>納付する（3月15日まで）</b><p>振替納税（口座引落し・事前手続きが必要）、クレジットカード納付、コンビニ納付（QRコード）、ダイレクト納付、金融機関・税務署窓口など。還付の場合は指定口座へ振り込まれます（e-Taxなら通常2〜3週間程度）。</p></li>
+    <li><b>住民税は翌年6月から</b><p>申告内容をもとに市区町村が計算し、翌年6月から納付が始まります。給与分は通常、給与天引き（特別徴収）に反映されます。副業分を自分で納めたい場合は、申告書第二表の「住民税に関する事項」で普通徴収を選びます。</p></li>
+  </ol>
+  <div class="warn" id="yoteiNote"><b>予定納税の注意：</b>前年分の申告納税額（予定納税基準額）が15万円以上の方は、7月と11月に予定納税（前払い）が必要です。予定納税を払っている場合は、その額も差し引いてください（本ツールでは未反映です）。</div>
+</section>
+
+<section class="card">
+  <h2>結果の要約（コピー用）</h2>
+  <p class="sub">メモや相談時にそのまま貼れる要約文です。</p>
+  <textarea id="summary" readonly></textarea>
+  <div class="copy-row">
+    <button class="btn primary" id="copyBtn" type="button">要約文をコピー</button>
+    <span id="copyMsg" role="status"></span>
+  </div>
+</section>
+
+<footer>
+  <p>計算の前提（令和8年分）：給与所得控除は速算表（220万円以下74万円、220万円超360万円以下 収入×30%＋8万円、360万円超660万円以下 収入×20%＋44万円、660万円超850万円以下 収入×10%＋110万円、850万円超195万円）。基礎控除は合計所得489万円以下104万円、489万円超655万円以下67万円、655万円超2,350万円以下62万円、その後は所得に応じて逓減し2,500万円超で0円。課税所得は1,000円未満切り捨て、所得税は速算表、住宅ローン控除を差し引いて復興特別所得税2.1%を加え、100円未満を切り捨てます。住民税は所得割10%・基礎控除43万円の簡易計算で、調整控除や保険料控除等の住民税側の金額差、ふるさと納税の住民税控除は反映していません。</p>
+  <p>本ツールは概算・一般情報の提供を目的としたもので、税務相談ではありません。最終的な申告内容は、国税庁の確定申告書等作成コーナーや税務署・税理士の確認のもとで決めてください。</p>
+</footer>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div><div class="bl" id="barLabel">納付の目安</div><div class="ba" id="barAmount">0円</div></div>
+    <div class="br" id="barSub"></div>
+  </div>
+</div>
+
+</div><!-- /#app -->
+<script>
+/* ============ 認証（BOOTH注文番号キー方式・確定申告ツール） ============
+   認証サーバーへ POST JSON {orderNumber, deviceId, ephemeral, product} を送り、
+   応答 {ok:true} で解錠、{ok:false, reason:...} で理由に応じたメッセージを
+   表示します。2台制限・商品判定はサーバー側です。
+   サーバーが応答しない場合は解錠しません（fail-closed）。
+   ephemeral:true はCookieを保存できない環境（端末IDを保持できない）からの
+   一時セッションで、サーバーは端末枠を消費せずに注文番号の有効性だけを
+   確認します。これによりCookie無効時も毎回入力で継続利用できます。 */
+var AUTH_ENDPOINT = "https://script.google.com/macros/s/AKfycbwaObZ0RY4srdJpKaCPDp_QCM394rz7Aekwu8ackwSWSLAlMmn3uTAEaYOGE8GVtHtH/exec";
+var AUTH_PRODUCT = "tax-return";
+
+(function(){
+"use strict";
+var DEVICE_KEY = "tr_device";
+var ORDER_KEY = "tr_order";
+var gate = document.getElementById("auth-gate");
+var card = document.getElementById("auth-card");
+var app = document.getElementById("app");
+var form = document.getElementById("auth-form");
+var input = document.getElementById("auth-order");
+var submit = document.getElementById("auth-submit");
+var msg = document.getElementById("auth-msg");
+var busy = false;
+
+/* 端末IDと認証済み注文番号はCookieで保持する（1年・SameSite=Lax）。
+   Cookieが使えない環境では保持されず、その都度注文番号の入力で動く */
+function cookieGet(key){
+  try {
+    var prefix = key + "=";
+    var parts = document.cookie ? document.cookie.split(";") : [];
+    for(var i = 0; i < parts.length; i++){
+      var part = parts[i].replace(/^\s+/, "");
+      if(part.indexOf(prefix) === 0){
+        return decodeURIComponent(part.slice(prefix.length));
+      }
+    }
+  } catch(e){}
+  return null;
+}
+function cookieSet(key, value){
+  try {
+    document.cookie = key + "=" + encodeURIComponent(value) +
+      "; max-age=31536000; path=/; SameSite=Lax";
+    /* 書き込み直後に読み戻して、実際に保存できたかを確認する */
+    return cookieGet(key) === value;
+  } catch(e){ return false; }
+}
+/* Cookieで端末IDを保持できているか。保持できない環境では毎回新しい
+   端末IDになってしまうため、一時セッション（ephemeral）として認証し、
+   2台制限の枠を消費しないようにする */
+var cookiePersisted = true;
+function getDeviceId(){
+  var id = cookieGet(DEVICE_KEY);
+  if(!id){
+    if(window.crypto && typeof window.crypto.randomUUID === "function"){
+      id = window.crypto.randomUUID();
+    } else {
+      id = "dev-" + Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2, 10) +
+        Math.random().toString(36).slice(2, 10);
+    }
+    cookiePersisted = cookieSet(DEVICE_KEY, id);
+  }
+  return id;
+}
+var deviceId = getDeviceId();
+
+function unlock(){
+  gate.hidden = true;
+  app.hidden = false;
+  window.scrollTo(0, 0);
+}
+function showGate(){
+  app.hidden = true;
+  gate.hidden = false;
+}
+function setMessage(text, kind){
+  msg.textContent = text || "";
+  msg.className = "auth-msg" + (kind ? " " + kind : "");
+}
+function setBusy(on, label){
+  busy = on;
+  submit.disabled = on;
+  input.disabled = on;
+  submit.textContent = on ? (label || "確認中…") : "開始する";
+}
+function fail(text){
+  setBusy(false);
+  input.setAttribute("aria-invalid", "true");
+  setMessage(text, "error");
+  card.classList.remove("shake");
+  void card.offsetWidth; /* アニメーションを再生し直す */
+  card.classList.add("shake");
+  input.focus();
+  input.select();
+}
+function succeed(orderNumber){
+  cookieSet(ORDER_KEY, orderNumber);
+  setBusy(false);
+  setMessage("", "");
+  unlock();
+}
+
+/* 認証サーバーへ問い合わせる。結果はコールバックで返す */
+function verify(orderNumber, done){
+  fetch(AUTH_ENDPOINT, {
+    method: "POST",
+    /* Apps ScriptはCORSプリフライトに応答しないため、本文はJSONのまま
+       text/plainで送る（サーバーは本文をJSONとして解釈する） */
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify({
+      orderNumber: orderNumber,
+      deviceId: deviceId,
+      ephemeral: !cookiePersisted,
+      product: AUTH_PRODUCT
+    })
+  }).then(function(res){
+    return res.json().catch(function(){ return null; }).then(function(data){
+      if(res.ok && data && data.ok === true){
+        done({ok:true});
+      } else if(data && data.ok === false){
+        done({ok:false, reason: data.reason});
+      } else {
+        done({ok:false, reason: "network"});
+      }
+    });
+  }).catch(function(){
+    done({ok:false, reason: "network"});
+  });
+}
+
+function attempt(orderNumber){
+  setBusy(true);
+  input.removeAttribute("aria-invalid");
+  setMessage("認証を確認しています…", "status");
+  verify(orderNumber, function(result){
+    if(result.ok){
+      succeed(orderNumber);
+    } else if(result.reason === "not_found"){
+      fail("注文番号が確認できません。購入直後の場合は数分待って再度お試しください。");
+    } else if(result.reason === "wrong_product"){
+      fail("この注文番号は別の商品の注文のようです。確定申告ツールを購入した注文番号をご入力ください。");
+    } else if(result.reason === "device_limit"){
+      fail("この注文番号はすでに2台で使用されています。");
+    } else if(result.reason === "ephemeral_limit"){
+      fail("本日の利用上限に達しました。ブラウザのCookieを有効にすると、端末登録で継続してご利用いただけます。");
+    } else {
+      fail("通信エラーが発生しました。接続を確認して再度お試しください。");
+    }
+  });
+}
+
+/* 入力は数字8桁だけに整える（貼り付け時の空白・ハイフンも除去）。
+   ツール本体側の入力イベント（再計算）へは伝播させない */
+input.addEventListener("input", function(e){
+  e.stopPropagation();
+  var digits = input.value.replace(/[^0-9]/g, "").slice(0, 8);
+  if(input.value !== digits) input.value = digits;
+  input.removeAttribute("aria-invalid");
+  if(msg.className.indexOf("error") !== -1) setMessage("", "");
+});
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  if(busy) return;
+  var orderNumber = input.value.replace(/[^0-9]/g, "");
+  if(!/^[0-9]{8}$/.test(orderNumber)){
+    fail("注文番号は8桁の数字で入力してください。");
+    return;
+  }
+  attempt(orderNumber);
+});
+
+/* 初期判定：常に認証画面から始め、認証済みの注文番号があれば
+   サーバーへ再確認してから入る（保存値だけでは解錠しない） */
+showGate();
+var saved = cookieGet(ORDER_KEY);
+if(saved && /^[0-9]{8}$/.test(saved)){
+  input.value = saved;
+  attempt(saved);
+} else {
+  input.focus();
+}
+})();
+</script>
+
+<script>
+var EXPENSES=[
+  ["仕入","purchase"],["地代家賃","rent"],["通信費","comm"],["消耗品費","supplies"],
+  ["旅費交通費","travel"],["広告宣伝費","ads"],["外注工賃","outsourcing"],["減価償却費","depreciation"],["その他","other"]
+];
+var SAMPLE_EXP={comm:36000,supplies:24000,travel:30000,ads:20000,other:40000};
+
+function $(id){return document.getElementById(id)}
+function num(id){var v=$(id).value.replace(/[^0-9.-]/g,"");var n=parseFloat(v);return isNaN(n)?0:Math.max(0,n)}
+function raw(id){return $(id).value.trim()}
+function yen(n){return Math.round(n).toLocaleString("ja-JP")+"円"}
+function kind(){return document.querySelector('input[name="kind"]:checked').value}
+function kindLabel(k){return k==="misc"?"雑所得":(k==="white"?"事業所得（白色）":"事業所得（青色）")}
+
+// 経費行を生成
+var expBox=$("expenses");
+EXPENSES.forEach(function(e){
+  var row=document.createElement("div");row.className="exp-row";
+  row.innerHTML='<span class="name">'+e[0]+'<span class="eff" id="eff-'+e[1]+'"></span></span>'+
+    '<div class="input-wrap"><input id="exp-'+e[1]+'" inputmode="numeric" placeholder="0" aria-label="'+e[0]+'の金額"><span class="unit">円</span></div>'+
+    '<div class="ratio-wrap"><input id="ratio-'+e[1]+'" inputmode="numeric" value="100" aria-label="'+e[0]+'の仕事の割合"><span class="unit">%</span></div>';
+  expBox.appendChild(row);
+});
+
+function salaryDeduction(income){
+  if(income<=0)return 0;
+  var d;
+  if(income<=2200000)d=740000;
+  else if(income<=3600000)d=income*0.30+80000;
+  else if(income<=6600000)d=income*0.20+440000;
+  else if(income<=8500000)d=income*0.10+1100000;
+  else d=1950000;
+  return Math.min(d,income);
+}
+function basicDeduction(total){
+  if(total<=4890000)return 1040000;
+  if(total<=6550000)return 670000;
+  if(total<=23500000)return 620000;
+  if(total<=24000000)return 480000;
+  if(total<=24500000)return 320000;
+  if(total<=25000000)return 160000;
+  return 0;
+}
+function incomeTax(taxable){
+  var table=[[1950000,.05,0],[3300000,.10,97500],[6950000,.20,427500],[9000000,.23,636000],
+             [18000000,.33,1536000],[40000000,.40,2796000],[Infinity,.45,4796000]];
+  for(var i=0;i<table.length;i++){if(taxable<=table[i][0])return taxable*table[i][1]-table[i][2];}
+  return 0;
+}
+
+function calc(){
+  var k=kind();
+  $("blueBox").classList.toggle("hidden",k!=="blue");
+
+  var salary=num("salary");
+  var socialEstimated=false, salarySocial;
+  if(salary>0&&raw("salarySocial")===""){salarySocial=Math.round(salary*0.145);socialEstimated=true;}
+  else salarySocial=num("salarySocial");
+  var salaryWithhold=num("salaryWithhold");
+  var salDed=salaryDeduction(salary);
+  var salaryIncome=Math.max(0,salary-salDed);
+
+  var revenue=num("revenue"), sideWithhold=num("sideWithhold");
+  var expTotal=0, expRaw=0, expDetail=[];
+  EXPENSES.forEach(function(e){
+    var amt=num("exp-"+e[1]);
+    var ratio=Math.min(100,num("ratio-"+e[1]));
+    var eff=Math.round(amt*ratio/100);
+    expRaw+=amt; expTotal+=eff;
+    expDetail.push({name:e[0],amt:amt,ratio:ratio,eff:eff});
+    $("eff-"+e[1]).textContent=(amt>0&&ratio<100)?"按分後 "+yen(eff):"";
+  });
+  $("expTotal").textContent=yen(expTotal);
+
+  var sideBefore=revenue-expTotal;
+  var blueDed=0;
+  if(k==="blue"){
+    var sel=parseInt(document.querySelector('input[name="blue"]:checked').value,10);
+    blueDed=Math.min(sel,Math.max(0,sideBefore));
+  }
+  var sideIncome=sideBefore-blueDed;
+  // 課税対象になる所得：雑所得の赤字は相殺不可、事業所得の赤字は給与と相殺可
+  var sideForTax=(k==="misc")?Math.max(0,sideIncome):sideIncome;
+  var totalIncome=salaryIncome+sideForTax;
+  var totalForThreshold=Math.max(0,totalIncome);
+
+  var otherSocial=num("otherSocial"), mutual=num("mutual"),
+      life=Math.min(num("life"),120000), quake=Math.min(num("quake"),50000),
+      family=num("family"), housing=num("housing");
+  var socialTotal=salarySocial+otherSocial;
+
+  var medicalPaid=num("medicalPaid"), medicalBack=num("medicalBack");
+  var medicalThreshold=Math.min(100000,totalForThreshold*0.05);
+  var medical=Math.min(2000000,Math.max(0,medicalPaid-medicalBack-medicalThreshold));
+
+  var donationPaid=num("donation");
+  var donation=Math.max(0,Math.min(donationPaid-2000,totalForThreshold*0.40));
+  if(donationPaid<=2000)donation=0;
+
+  var basic=basicDeduction(totalForThreshold);
+  var deductions=socialTotal+mutual+life+quake+family+medical+donation+basic;
+
+  var taxable=Math.max(0,Math.floor((totalIncome-deductions)/1000)*1000);
+  var taxBefore=incomeTax(taxable);
+  var taxAfterHousing=Math.max(0,taxBefore-housing);
+  var reconstruction=taxAfterHousing*0.021;
+  var annualTax=Math.floor(taxAfterHousing*1.021/100)*100;
+  var withholdTotal=salaryWithhold+sideWithhold;
+  var diff=annualTax-withholdTotal; // +納付 / -還付
+
+  // 住民税（簡易）：基礎43万円、寄附金は所得控除に入れず税額控除側のため除外
+  var residentDed=socialTotal+mutual+life+quake+family+medical+430000;
+  var residentTaxable=Math.max(0,Math.floor((totalIncome-residentDed)/1000)*1000);
+  var residentIncomePart=Math.floor(residentTaxable*0.10/100)*100;
+  var residentPerCapita=residentTaxable>0?5000:0;
+  var residentTotal=residentIncomePart+residentPerCapita;
+
+  render({k:k,salary:salary,salDed:salDed,salaryIncome:salaryIncome,salarySocial:salarySocial,
+    socialEstimated:socialEstimated,salaryWithhold:salaryWithhold,revenue:revenue,sideWithhold:sideWithhold,
+    expTotal:expTotal,expRaw:expRaw,expDetail:expDetail,sideBefore:sideBefore,blueDed:blueDed,
+    sideIncome:sideIncome,sideForTax:sideForTax,totalIncome:totalIncome,otherSocial:otherSocial,
+    mutual:mutual,life:life,quake:quake,family:family,housing:housing,medicalPaid:medicalPaid,
+    medicalBack:medicalBack,medical:medical,medicalThreshold:medicalThreshold,donationPaid:donationPaid,
+    donation:donation,basic:basic,socialTotal:socialTotal,deductions:deductions,taxable:taxable,
+    taxBefore:taxBefore,reconstruction:reconstruction,annualTax:annualTax,withholdTotal:withholdTotal,
+    diff:diff,residentTaxable:residentTaxable,residentIncomePart:residentIncomePart,
+    residentPerCapita:residentPerCapita,residentTotal:residentTotal});
+}
+
+function row(k,v,cls,small){
+  return '<div class="row '+(cls||"")+'"><span class="k">'+k+(small?'<span class="small">'+small+'</span>':"")+
+    '</span><span class="v">'+v+'</span></div>';
+}
+
+function render(r){
+  var isRefund=r.diff<0;
+  var label=r.diff===0?"納付・還付なしの目安":(isRefund?"還付の目安":"納付の目安");
+  $("bigLabel").textContent=label;
+  $("bigAmount").textContent=yen(Math.abs(r.diff));
+  $("bigNote").textContent=isRefund?"源泉徴収分が年税額を上回るため、差額が戻る見込みです":
+    "所得税＋復興特別所得税から源泉徴収分を差し引いた額（3月15日までに納付）";
+  $("barLabel").textContent=label;
+  $("barAmount").textContent=yen(Math.abs(r.diff));
+  $("barSub").textContent="年税額 "+yen(r.annualTax)+"／住民税目安 "+yen(r.residentTotal)+"（翌年6月〜）";
+
+  var h="";
+  h+='<h3 class="mini">所得</h3>';
+  if(r.salary>0)h+=row("給与所得","<span>"+yen(r.salaryIncome)+"</span>","","収入 "+yen(r.salary)+" − 給与所得控除 "+yen(r.salDed));
+  h+=row(kindLabel(r.k),yen(r.sideIncome),"","収入 "+yen(r.revenue)+" − 経費 "+yen(r.expTotal)+(r.k==="blue"?" − 青色申告特別控除 "+yen(r.blueDed):""));
+  if(r.k==="misc"&&r.sideIncome<0)h+=row("※雑所得の赤字は給与と相殺できないため、課税対象は0円として計算","","");
+  h+=row("合計所得金額",yen(Math.max(0,r.totalIncome)),"total");
+
+  h+='<h3 class="mini">所得控除</h3>';
+  h+=row("社会保険料控除",yen(r.socialTotal),"",r.socialEstimated?"給与分は空欄のため給与の約14.5%で概算（"+yen(r.salarySocial)+"）＋別枠 "+yen(r.otherSocial):"給与分 "+yen(r.salarySocial)+"＋別枠 "+yen(r.otherSocial));
+  if(r.mutual>0)h+=row("小規模企業共済等掛金控除",yen(r.mutual));
+  if(r.life>0)h+=row("生命保険料控除",yen(r.life));
+  if(r.quake>0)h+=row("地震保険料控除",yen(r.quake));
+  if(r.family>0)h+=row("配偶者・扶養控除等",yen(r.family));
+  if(r.medicalPaid>0)h+=row("医療費控除",yen(r.medical),"","支払 "+yen(r.medicalPaid)+" − 補填 "+yen(r.medicalBack)+" − 足切り "+yen(r.medicalThreshold)+"（上限200万円）");
+  if(r.donationPaid>0)h+=row("寄附金控除",yen(r.donation),"","寄附 "+yen(r.donationPaid)+" − 2,000円（上限は総所得の40%）");
+  h+=row("基礎控除（令和8年分）",yen(r.basic));
+  h+=row("所得控除の合計",yen(r.deductions),"total");
+
+  h+='<h3 class="mini">所得税</h3>';
+  h+=row("課税所得（1,000円未満切り捨て）",yen(r.taxable));
+  h+=row("所得税額（速算表）",yen(r.taxBefore));
+  if(r.housing>0)h+=row("住宅借入金等特別控除","−"+yen(r.housing));
+  h+=row("復興特別所得税（2.1%）",yen(Math.floor(r.reconstruction)));
+  h+=row("年税額（100円未満切り捨て）",yen(r.annualTax),"total");
+  h+=row("源泉徴収税額の合計","−"+yen(r.withholdTotal),"","給与分 "+yen(r.salaryWithhold)+"＋副業・事業分 "+yen(r.sideWithhold));
+  h+=row(label,yen(Math.abs(r.diff)),"total");
+
+  h+='<h3 class="mini">住民税の目安（翌年6月から）</h3>';
+  h+=row("課税所得（住民税・基礎控除43万円）",yen(r.residentTaxable));
+  h+=row("所得割（10%）",yen(r.residentIncomePart));
+  h+=row("均等割（目安）",yen(r.residentPerCapita),"","自治体により異なります（森林環境税含め約5,000円）");
+  h+=row("住民税 年額の目安",yen(r.residentTotal),"total","給与天引き分を含む年額。調整控除・控除額の住民税側の差・ふるさと納税の住民税控除は未反映の簡易計算です");
+
+  $("resultRows").innerHTML=h;
+
+  var notes="";
+  if(r.k==="misc"&&r.sideIncome>0&&r.sideIncome<=200000&&r.salary>0)
+    notes+='<div class="info">副業の所得が20万円以下で、給与が年末調整済みなら、所得税の確定申告は不要な場合があります（ただし住民税の申告は必要な場合があります）。医療費控除やふるさと納税の還付を受けたい場合は申告が必要です。</div>';
+  if(r.diff>=150000)
+    notes+='<div class="warn">納付額が15万円以上です。翌年は7月・11月の<b>予定納税</b>（前払い）の対象になる場合があります。</div>';
+  if(r.socialEstimated)
+    notes+='<div class="warn">社会保険料は概算（給与の約14.5%）で計算しています。源泉徴収票の実額を入れると精度が上がります。</div>';
+  $("resultNotes").innerHTML=notes;
+
+  renderGuide(r);
+  renderDocs(r);
+  renderSummary(r,label);
+}
+
+function guideRow(where,what,amt){
+  return '<div class="guide-row"><span class="where">'+where+'</span><span class="what">'+what+'</span><span class="amt">'+amt+'</span></div>';
+}
+function renderGuide(r){
+  var sheet=r.k==="blue"?"青色申告決算書（一般用）":"収支内訳書（白色・雑所得用）";
+  var h="";
+  h+=guideRow(sheet,"売上（収入）金額",yen(r.revenue));
+  r.expDetail.forEach(function(e){
+    if(e.amt>0)h+=guideRow(sheet,"経費："+e.name+(e.ratio<100?"（"+e.ratio+"%按分後）":""),yen(e.eff));
+  });
+  h+=guideRow(sheet,"経費の合計",yen(r.expTotal));
+  h+=guideRow(sheet,"差引金額（収入−経費）",yen(r.sideBefore));
+  if(r.k==="blue")h+=guideRow(sheet,"青色申告特別控除額",yen(r.blueDed));
+  h+=guideRow(sheet,"所得金額",yen(r.sideIncome));
+
+  var firstSide=r.k==="misc"?"雑所得（その他）":"事業所得（営業等）";
+  if(r.salary>0){
+    h+=guideRow("確定申告書 第一表","給与：収入金額等",yen(r.salary));
+    h+=guideRow("確定申告書 第一表","給与：所得金額",yen(r.salaryIncome));
+  }
+  h+=guideRow("確定申告書 第一表",firstSide+"：収入金額等",yen(r.revenue));
+  h+=guideRow("確定申告書 第一表",firstSide+"：所得金額",yen(r.sideForTax));
+  h+=guideRow("確定申告書 第一表","合計所得金額",yen(Math.max(0,r.totalIncome)));
+  h+=guideRow("確定申告書 第一表","社会保険料控除",yen(r.socialTotal));
+  if(r.mutual>0)h+=guideRow("確定申告書 第一表","小規模企業共済等掛金控除",yen(r.mutual));
+  if(r.life>0)h+=guideRow("確定申告書 第一表","生命保険料控除",yen(r.life));
+  if(r.quake>0)h+=guideRow("確定申告書 第一表","地震保険料控除",yen(r.quake));
+  if(r.family>0)h+=guideRow("確定申告書 第一表","配偶者控除・扶養控除等（内訳は第二表）",yen(r.family));
+  if(r.medical>0)h+=guideRow("確定申告書 第一表","医療費控除",yen(r.medical));
+  if(r.donation>0)h+=guideRow("確定申告書 第一表","寄附金控除",yen(r.donation));
+  h+=guideRow("確定申告書 第一表","基礎控除",yen(r.basic));
+  h+=guideRow("確定申告書 第一表","所得控除の合計額",yen(r.deductions));
+  h+=guideRow("確定申告書 第一表","課税される所得金額",yen(r.taxable));
+  h+=guideRow("確定申告書 第一表","上の課税所得に対する税額",yen(r.taxBefore));
+  if(r.housing>0)h+=guideRow("確定申告書 第一表","住宅借入金等特別控除額",yen(r.housing));
+  h+=guideRow("確定申告書 第一表","復興特別所得税額",yen(Math.floor(r.reconstruction)));
+  h+=guideRow("確定申告書 第一表","所得税及び復興特別所得税額（年税額）",yen(r.annualTax));
+  h+=guideRow("確定申告書 第一表","源泉徴収税額",yen(r.withholdTotal));
+  h+=guideRow("確定申告書 第一表",r.diff<0?"還付される税金":"申告納税額（納付額）",yen(Math.abs(r.diff)));
+
+  h+=guideRow("確定申告書 第二表","所得の内訳：給与・副業の支払者名と源泉徴収税額",yen(r.withholdTotal));
+  if(r.family>0)h+=guideRow("確定申告書 第二表","配偶者・扶養親族に関する事項（氏名・マイナンバー等）","記入");
+  if(r.life>0||r.quake>0||r.socialTotal>0)h+=guideRow("確定申告書 第二表","保険料控除等の内訳（支払先・金額）","記入");
+  if(r.donationPaid>0)h+=guideRow("確定申告書 第二表","寄附金に関する事項（寄附先・金額）",yen(r.donationPaid));
+  h+=guideRow("確定申告書 第二表","住民税に関する事項：副業分を自分で納めるなら「普通徴収」を選択","選択");
+  $("guideRows").innerHTML=h;
+}
+
+function renderDocs(r){
+  var items=[];
+  items.push(["マイナンバーカードとe-Taxの準備","e-Tax申告にはマイナンバーカード＋スマホ（またはICカードリーダー）。紙提出の場合は本人確認書類のコピー"]);
+  if(r.salary>0)items.push(["給与所得の源泉徴収票","勤務先から交付。支払金額・社会保険料・源泉徴収税額の確認用"]);
+  if(r.revenue>0)items.push(["支払調書・売上明細","取引先からの支払調書、請求書控え、入金明細など収入の根拠"]);
+  if(r.expTotal>0)items.push(["経費の領収書・明細","科目ごとに整理。家事按分したものは割合の根拠もメモしておくと安心です"]);
+  if(r.k==="blue")items.push(["青色申告決算書と帳簿","複式簿記（65万・55万円控除）または簡易簿記（10万円控除）の帳簿一式"]);
+  if(r.otherSocial>0)items.push(["社会保険料の控除証明書・納付書","国民年金保険料控除証明書、国民健康保険の納付確認書など"]);
+  if(r.mutual>0)items.push(["小規模企業共済等掛金の証明書","iDeCo・小規模企業共済の掛金払込証明書"]);
+  if(r.life>0||r.quake>0)items.push(["保険料控除証明書","生命保険・地震保険の控除証明書（10月頃に保険会社から郵送）"]);
+  if(r.medicalPaid>0)items.push(["医療費の領収書・医療費通知","医療費控除の明細書を作成。領収書は提出不要ですが5年間保存"]);
+  if(r.donationPaid>0)items.push(["寄附金受領証明書","ふるさと納税の寄附金受領証明書（または寄附金控除に関する証明書）"]);
+  if(r.housing>0)items.push(["住宅ローン控除の書類","年末残高証明書、登記事項証明書等（初年度は特に書類が多め）"]);
+  if(r.family>0)items.push(["配偶者・扶養親族の情報","氏名・生年月日・マイナンバー・所得の見込み。配偶者は所得の証明になるもの"]);
+  $("docList").innerHTML=items.map(function(i){
+    return "<li><b>"+i[0]+"</b><span class='d'>"+i[1]+"</span></li>";
+  }).join("");
+}
+
+function renderSummary(r,label){
+  var lines=[];
+  lines.push("【確定申告の概算（令和8年分）】");
+  if(r.salary>0)lines.push("給与収入 "+yen(r.salary)+"（給与所得 "+yen(r.salaryIncome)+"）");
+  lines.push(kindLabel(r.k)+"：収入 "+yen(r.revenue)+"／経費 "+yen(r.expTotal)+(r.k==="blue"?"／青色特別控除 "+yen(r.blueDed):"")+"／所得 "+yen(r.sideIncome));
+  lines.push("合計所得 "+yen(Math.max(0,r.totalIncome))+"／所得控除合計 "+yen(r.deductions)+"（基礎控除 "+yen(r.basic)+"含む）");
+  lines.push("課税所得 "+yen(r.taxable)+"／年税額（復興税込み） "+yen(r.annualTax));
+  lines.push("源泉徴収合計 "+yen(r.withholdTotal)+" → "+label+" "+yen(Math.abs(r.diff)));
+  lines.push("住民税の目安 "+yen(r.residentTotal)+"（翌年6月から、簡易計算）");
+  lines.push("申告期限：2027年2月16日〜3月15日");
+  lines.push("※概算・一般情報であり税務相談ではありません。");
+  $("summary").value=lines.join("\n");
+}
+
+function setVal(id,v){$(id).value=(v===""||v===null)?"":Number(v).toLocaleString("ja-JP")}
+function applySample(){
+  document.querySelector('input[name="kind"][value="misc"]').checked=true;
+  document.querySelector('input[name="blue"][value="650000"]').checked=true;
+  setVal("salary",4500000);$("salarySocial").value="";setVal("salaryWithhold",90000);
+  setVal("revenue",600000);$("sideWithhold").value="";
+  EXPENSES.forEach(function(e){
+    setVal("exp-"+e[1],SAMPLE_EXP[e[1]]||"");
+    $("ratio-"+e[1]).value="100";
+  });
+  ["otherSocial","mutual","life","quake","family","housing","medicalPaid","medicalBack"].forEach(function(id){$(id).value=""});
+  setVal("donation",30000);
+  $("sampleNote").classList.remove("hidden");
+  calc();
+}
+function clearAll(){
+  document.querySelector('input[name="kind"][value="misc"]').checked=true;
+  document.querySelector('input[name="blue"][value="650000"]').checked=true;
+  ["salary","salarySocial","salaryWithhold","revenue","sideWithhold","otherSocial","mutual","life",
+   "quake","family","housing","medicalPaid","medicalBack","donation"].forEach(function(id){$(id).value=""});
+  EXPENSES.forEach(function(e){$("exp-"+e[1]).value="";$("ratio-"+e[1]).value="100"});
+  $("sampleNote").classList.add("hidden");
+  calc();
+}
+
+document.addEventListener("input",function(e){
+  if(e.target.id!=="summary")$("sampleNote").classList.add("hidden");
+  calc();
+});
+document.addEventListener("change",calc);
+$("sampleBtn").addEventListener("click",applySample);
+$("clearBtn").addEventListener("click",clearAll);
+$("copyBtn").addEventListener("click",function(){
+  var text=$("summary").value;
+  function done(){$("copyMsg").textContent="コピーしました";setTimeout(function(){$("copyMsg").textContent=""},2500)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){$("summary").select();document.execCommand("copy");done()});
+  }else{$("summary").select();document.execCommand("copy");done();}
+});
+
+// 初期表示は架空サンプルの経費を入れた状態
+EXPENSES.forEach(function(e){if(SAMPLE_EXP[e[1]])setVal("exp-"+e[1],SAMPLE_EXP[e[1]])});
+calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>賃貸 初期費用計算ツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f6efe2; --card:#fffdf7; --ink:#33261c; --muted:#7a6a5c;
+    --brown:#5b4232; --green:#1f4d3a; --green-soft:#e4ede4;
+    --terra:#c2613f; --terra-soft:#f7e3d8; --line:#e2d3bd;
+    --warn-bg:#fdf0e2; --warn:#9a4a12;
+    --radius:16px;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    font-size:15px; line-height:1.65;
+    padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:18px 14px 8px}
+  h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;margin:0}
+  .lead{margin:2px 2px 14px}
+  .lead h1{font-size:24px;font-weight:900;color:var(--green);letter-spacing:.01em}
+  .lead p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+  .sample-note{
+    display:none;margin:0 0 14px;padding:10px 14px;border-radius:12px;
+    background:var(--terra-soft);color:#7c3a20;font-size:13px;font-weight:700;
+  }
+  .sample-note.show{display:block}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 16px;margin:0 0 14px;
+    box-shadow:0 1px 3px rgba(91,66,50,.07);
+  }
+  .card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+  .step{
+    flex:none;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:14px;transform:translateY(4px);
+  }
+  .card-head h2{font-size:18px;font-weight:900;color:var(--brown)}
+  .card-head .sub{color:var(--muted);font-size:12.5px}
+  .hint{color:var(--muted);font-size:12.5px;margin:4px 0 12px}
+  textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    padding:12px;font:inherit;font-size:15px;color:var(--ink);resize:vertical;
+  }
+  textarea:focus,input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+  .btn{
+    appearance:none;border:none;cursor:pointer;font:inherit;font-weight:700;
+    border-radius:12px;min-height:48px;padding:10px 20px;font-size:15px;
+  }
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:active{background:#173b2c}
+  .btn-terra{background:var(--terra);color:#fff}
+  .btn-ghost{background:#fff;color:var(--brown);border:1.5px solid var(--line)}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn-row .btn{flex:1 1 auto}
+  .parse-result{margin-top:12px;display:none}
+  .parse-result.show{display:block}
+  .parse-result p{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--brown)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;
+    background:var(--green-soft);color:var(--green);border:1px solid #c4d6c4;
+  }
+  .chip.miss{background:#f1e9da;color:var(--muted);border-color:var(--line)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+  .field label{display:block;font-weight:700;font-size:13.5px;color:var(--brown);margin-bottom:5px}
+  .field .note{font-size:11.5px;color:var(--muted);font-weight:400}
+  .input-wrap{position:relative}
+  .input-wrap input{
+    width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    padding:8px 44px 8px 13px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);
+    font-variant-numeric:tabular-nums;text-align:right;
+  }
+  .input-wrap input[type="text"],.input-wrap input[type="date"]{text-align:left;font-size:16px;padding-right:13px}
+  .unit{
+    position:absolute;right:13px;top:50%;transform:translateY(-50%);
+    color:var(--muted);font-size:13px;font-weight:700;pointer-events:none;
+  }
+  .seg{display:flex;background:#f1e9da;border-radius:10px;padding:3px;gap:3px;margin-bottom:7px}
+  .seg label{
+    flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--muted);
+    padding:8px 2px;border-radius:8px;cursor:pointer;min-height:38px;
+    display:flex;align-items:center;justify-content:center;margin:0;
+  }
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label:has(input:checked){background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(91,66,50,.18)}
+  .seg label:has(input:focus-visible){outline:2px solid var(--green)}
+  .seg-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (min-width:561px){.align-seg{margin-top:51px}}
+  .check{
+    display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid var(--line);
+    border-radius:12px;padding:13px 14px;cursor:pointer;font-weight:700;font-size:14.5px;min-height:52px;
+  }
+  .check input{width:22px;height:22px;flex:none;accent-color:var(--green)}
+  .check small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .warn{
+    display:none;margin-top:10px;padding:11px 14px;border-radius:12px;
+    background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:700;
+    border:1px solid #f0d3ac;
+  }
+  .warn.show{display:block}
+  .divider{border:none;border-top:1px dashed var(--line);margin:18px 0}
+  table.breakdown{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  table.breakdown td{padding:9px 2px;border-bottom:1px solid #efe4d2;vertical-align:top}
+  table.breakdown td.amt{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+  table.breakdown .detail{display:block;font-size:12px;color:var(--muted);font-weight:400}
+  table.breakdown tr.total td{
+    border-bottom:none;border-top:2px solid var(--green);padding-top:13px;
+    font-size:17px;font-weight:900;color:var(--green);
+  }
+  table.breakdown tr.total td.amt{font-size:22px}
+  .empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+  .classify{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  @media (max-width:480px){.classify{grid-template-columns:1fr}}
+  .classify .box{border-radius:12px;padding:13px 15px}
+  .classify .refund{background:var(--green-soft)}
+  .classify .nonrefund{background:var(--terra-soft)}
+  .classify .box .t{font-size:12.5px;font-weight:700}
+  .classify .refund .t{color:var(--green)}
+  .classify .nonrefund .t{color:#8a4225}
+  .classify .box .v{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+  .classify .box .d{font-size:11.5px;color:var(--muted)}
+  .bar{display:flex;height:12px;border-radius:999px;overflow:hidden;margin-top:12px;background:#efe4d2}
+  .bar .r{background:var(--green);transition:width .25s}
+  .bar .n{background:var(--terra);transition:width .25s}
+  .monthly-line{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+    background:#f7f0e0;border-radius:12px;padding:13px 16px;margin-top:14px;
+  }
+  .monthly-line .t{font-weight:700;color:var(--brown);font-size:14px}
+  .monthly-line .v{font-size:22px;font-weight:900;color:var(--brown);font-variant-numeric:tabular-nums}
+  .monthly-line .d{width:100%;font-size:12px;color:var(--muted)}
+  .disclaimer{font-size:12px;color:var(--muted);margin:14px 2px 0}
+  .sales-card{border-style:dashed;background:#fbf6ea}
+  .sales-badge{
+    font-size:11px;font-weight:900;color:#fff;background:var(--brown);
+    border-radius:999px;padding:3px 10px;letter-spacing:.04em;
+  }
+  .sales-out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  @media (max-width:480px){.sales-out{grid-template-columns:1fr}}
+  .sales-out .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .sales-out .t{font-size:12.5px;font-weight:700;color:var(--brown)}
+  .sales-out .v{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+  .sales-out .d{font-size:11.5px;color:var(--muted)}
+  .copy-area{font-size:14px;line-height:1.7;background:#fff}
+  .copied{font-size:13px;font-weight:700;color:var(--green);align-self:center;display:none}
+  .copied.show{display:inline}
+  .bottom-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:var(--green);color:#fff;
+    padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    box-shadow:0 -4px 18px rgba(31,77,58,.35);
+  }
+  .bottom-inner{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .bottom-total{flex:1;min-width:0}
+  .bottom-total .t{font-size:11.5px;font-weight:700;opacity:.85;letter-spacing:.05em}
+  .bottom-total .v{font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bottom-monthly{text-align:right;flex:none}
+  .bottom-monthly .t{font-size:11px;opacity:.85;font-weight:700}
+  .bottom-monthly .v{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bottom-bar .btn{background:#fff;color:var(--green);flex:none;min-height:46px;padding:8px 16px}
+  @media (max-width:430px){
+    .bottom-total .v{font-size:22px}
+    .bottom-bar .btn{padding:8px 12px;font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .bar .r,.bar .n{transition:none}
+  }
+
+  /* ---------- 認証画面（BOOTH注文番号キー） ---------- */
+  .auth-gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;
+    padding:28px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .auth-gate[hidden]{display:none}
+  #app[hidden]{display:none}
+  .auth-card{width:100%;max-width:460px;min-width:0;background:var(--card);
+    border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 24px rgba(91,66,50,.12);
+    padding:38px 34px 30px;text-align:center}
+  .auth-mark{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;
+    background:var(--green-soft);border:1px solid #c4d6c4;color:var(--green);
+    font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;font-weight:900;font-size:23px;
+    display:grid;place-items:center}
+  .auth-title{font-size:clamp(22px,6vw,27px);line-height:1.45;margin:0 0 10px;font-weight:900;color:var(--green)}
+  .auth-desc{margin:0 auto;color:var(--muted);font-size:14.5px;max-width:26em}
+  .auth-form{margin-top:24px;text-align:left}
+  .auth-form label{display:block;font-size:13px;font-weight:700;color:var(--brown);margin-bottom:7px}
+  .auth-form label .hint{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:6px}
+  .auth-input{width:100%;height:58px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    text-align:center;font:inherit;font-size:22px;font-weight:700;letter-spacing:.32em;text-indent:.32em;
+    color:var(--ink);font-variant-numeric:tabular-nums}
+  .auth-input::placeholder{font-size:16px;font-weight:400;letter-spacing:.18em;text-indent:.18em;color:#b9a78f}
+  .auth-input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+  .auth-input[aria-invalid=true]{border-color:var(--terra)}
+  .auth-btn{width:100%;margin-top:14px;min-height:54px;font-size:16px}
+  .auth-btn:disabled{opacity:.65;cursor:wait}
+  .auth-msg{min-height:1.65em;margin:14px 0 0;font-size:13.5px;font-weight:700;line-height:1.65}
+  .auth-msg.error{color:#a03d1c}
+  .auth-msg.status{color:var(--muted)}
+  .auth-note{margin:18px 0 0;padding-top:16px;border-top:1px dashed var(--line);
+    color:var(--muted);font-size:12.5px;line-height:1.75;text-align:left}
+  @keyframes auth-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .auth-card.shake{animation:auth-shake .28s ease-in-out 2}
+  @media (prefers-reduced-motion:reduce){.auth-card.shake{animation:none}}
+  @media (max-width:430px){.auth-card{padding:30px 20px 24px}.auth-input{font-size:21px;letter-spacing:.24em;text-indent:.24em}}
+</style>
+</head>
+<body>
+<!-- ===== 認証画面（BOOTH注文番号キー） ===== -->
+<div class="auth-gate" id="auth-gate">
+  <div class="auth-card" id="auth-card">
+    <div class="auth-mark" aria-hidden="true">鍵</div>
+    <h1 class="auth-title">賃貸 初期費用計算ツール</h1>
+    <p class="auth-desc">BOOTHの注文番号（8桁）を入力してください。購入後、反映まで数分かかる場合があります。</p>
+    <form class="auth-form" id="auth-form" autocomplete="off" novalidate>
+      <label for="auth-order">注文番号<span class="hint">半角数字8桁</span></label>
+      <input class="auth-input" type="text" id="auth-order" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="12345678" autocomplete="one-time-code" aria-describedby="auth-msg">
+      <button class="btn btn-primary auth-btn" id="auth-submit" type="submit">開始する</button>
+      <p class="auth-msg" id="auth-msg" role="alert" aria-live="polite"></p>
+    </form>
+    <p class="auth-note">注文番号は、BOOTHの購入完了メールや購入履歴でご確認いただけます。1つの注文番号で使えるのは2台までです。次回からは、この端末で自動で開きます（ブラウザのCookieを無効にしている場合は、毎回入力が必要です）。入力した物件情報はこの端末の中だけで処理され、外部へ送信されません。</p>
+    <noscript><p class="auth-msg error">このツールを使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+  </div>
+</div>
+
+<div id="app" hidden>
+<div class="wrap">
+
+  <div class="lead">
+    <h1>初期費用を、その場で概算</h1>
+    <p>物件ページの文章を貼り付けるか、金額を入力するだけで、初期費用・毎月の費用・顧客向け説明文まで組み立てます。入力内容はこの端末の中だけに保存され、外部へ送信されません。</p>
+  </div>
+
+  <p class="sample-note" id="sampleNote">架空物件のサンプルを表示中です。金額を書き換えるか、下の「全クリア」で空にしてからお使いください。</p>
+
+  <!-- 1 貼り付け解析 -->
+  <section class="card" aria-labelledby="h-paste">
+    <div class="card-head"><span class="step">1</span><h2 id="h-paste">物件ページの文章を貼り付け</h2><span class="sub">任意・手入力だけでも使えます</span></div>
+    <p class="hint">SUUMO・HOME'Sなどの物件ページや資料の文章をコピーして貼り付け、「読み取る」を押してください。賃料・管理費・敷金・礼金・保証金・駐車場代・仲介手数料を拾います（サイトへの自動アクセスはしません）。拾えなかった項目は下で手入力してください。</p>
+    <label for="pasteText" style="font-weight:700;font-size:13.5px;color:var(--brown);display:block;margin-bottom:5px">貼り付け欄</label>
+    <textarea id="pasteText" rows="6" placeholder="例）賃料 8.5万円 管理費・共益費 5,000円 敷金 1ヶ月 礼金 1ヶ月 保証金 なし 駐車場 8,000円 仲介手数料 1ヶ月分＋税"></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="parseBtn">読み取る</button>
+    </div>
+    <div class="parse-result" id="parseResult" aria-live="polite">
+      <p id="parseSummary"></p>
+      <div class="chips" id="parseChips"></div>
+    </div>
+  </section>
+
+  <!-- 2 毎月の費用 -->
+  <section class="card" aria-labelledby="h-monthly">
+    <div class="card-head"><span class="step">2</span><h2 id="h-monthly">毎月の費用</h2></div>
+    <div class="field" style="margin-bottom:14px">
+      <label for="propName">物件名 <span class="note">（任意・顧客向け文に入ります）</span></label>
+      <div class="input-wrap"><input type="text" id="propName" placeholder="例）サンプルマンション 302号室"></div>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label for="rent">家賃（賃料）</label>
+        <div class="input-wrap"><input type="number" id="rent" inputmode="numeric" min="0" step="any" placeholder="85000"><span class="unit">円</span></div>
+      </div>
+      <div class="field">
+        <label for="mgmt">管理費・共益費</label>
+        <div class="input-wrap"><input type="number" id="mgmt" inputmode="numeric" min="0" step="any" placeholder="5000"><span class="unit">円</span></div>
+      </div>
+      <div class="field">
+        <label for="parking">駐車場代 <span class="note">（月額・なければ空欄）</span></label>
+        <div class="input-wrap"><input type="number" id="parking" inputmode="numeric" min="0" step="any" placeholder="8000"><span class="unit">円</span></div>
+      </div>
+      <div class="field">
+        <label for="monthlyGuarantee">月額保証料 <span class="note">（毎月かかる場合）</span></label>
+        <div class="input-wrap"><input type="number" id="monthlyGuarantee" inputmode="numeric" min="0" step="any" placeholder="0"><span class="unit">円</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 初期費用の項目 -->
+  <section class="card" aria-labelledby="h-initial">
+    <div class="card-head"><span class="step">3</span><h2 id="h-initial">初期費用の項目</h2><span class="sub">ヶ月／円・税込／税抜を切り替えられます</span></div>
+    <div class="grid">
+      <div class="field">
+        <label>敷金</label>
+        <div class="seg" role="radiogroup" aria-label="敷金の入力方法">
+          <label><input type="radio" name="shikiMode" value="months" checked>ヶ月</label>
+          <label><input type="radio" name="shikiMode" value="yen">円</label>
+        </div>
+        <div class="input-wrap"><input type="number" id="shikiVal" inputmode="decimal" min="0" step="any" placeholder="1"><span class="unit" data-unit-for="shikiMode">ヶ月</span></div>
+      </div>
+      <div class="field">
+        <label>礼金</label>
+        <div class="seg" role="radiogroup" aria-label="礼金の入力方法">
+          <label><input type="radio" name="reiMode" value="months" checked>ヶ月</label>
+          <label><input type="radio" name="reiMode" value="yen">円</label>
+        </div>
+        <div class="input-wrap"><input type="number" id="reiVal" inputmode="decimal" min="0" step="any" placeholder="1"><span class="unit" data-unit-for="reiMode">ヶ月</span></div>
+      </div>
+      <div class="field">
+        <label>保証金</label>
+        <div class="seg" role="radiogroup" aria-label="保証金の入力方法">
+          <label><input type="radio" name="hoshokinMode" value="months" checked>ヶ月</label>
+          <label><input type="radio" name="hoshokinMode" value="yen">円</label>
+        </div>
+        <div class="input-wrap"><input type="number" id="hoshokinVal" inputmode="decimal" min="0" step="any" placeholder="0"><span class="unit" data-unit-for="hoshokinMode">ヶ月</span></div>
+      </div>
+      <div class="field">
+        <label for="shoukyaku">敷引き・償却 <span class="note">（退去時に差し引かれる額）</span></label>
+        <div class="input-wrap align-seg"><input type="number" id="shoukyaku" inputmode="numeric" min="0" step="any" placeholder="0"><span class="unit">円</span></div>
+      </div>
+      <div class="field">
+        <label>仲介手数料</label>
+        <div class="seg-row">
+          <div class="seg" role="radiogroup" aria-label="仲介手数料の入力方法">
+            <label><input type="radio" name="brokerMode" value="months" checked>ヶ月</label>
+            <label><input type="radio" name="brokerMode" value="yen">円</label>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="仲介手数料の税区分">
+            <label><input type="radio" name="brokerTax" value="excl" checked>税抜</label>
+            <label><input type="radio" name="brokerTax" value="incl">税込</label>
+          </div>
+        </div>
+        <div class="input-wrap"><input type="number" id="brokerVal" inputmode="decimal" min="0" step="any" placeholder="1"><span class="unit" data-unit-for="brokerMode">ヶ月</span></div>
+        <div class="warn" id="brokerWarn" role="alert"></div>
+      </div>
+      <div class="field">
+        <label>保証料（初回）</label>
+        <div class="seg" role="radiogroup" aria-label="保証料初回の入力方法">
+          <label><input type="radio" name="guaranteeMode" value="percent" checked>％（家賃＋管理費）</label>
+          <label><input type="radio" name="guaranteeMode" value="yen">円</label>
+        </div>
+        <div class="input-wrap"><input type="number" id="guaranteeVal" inputmode="decimal" min="0" step="any" placeholder="50"><span class="unit" data-unit-for="guaranteeMode">％</span></div>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <p class="hint" style="margin-top:0">下の費用は税込／税抜を選べます。「税抜」で入力すると消費税10％を加えた支払額で計算し、内訳に税抜額と税額を表示します。火災保険料は通常非課税のため、支払額のまま「税込」を選んでください。</p>
+    <div class="grid" id="feeGrid"></div>
+    <div class="field" style="margin-top:14px;max-width:420px">
+      <label for="otherName">その他の名称 <span class="note">（任意・例：書類作成費）</span></label>
+      <div class="input-wrap"><input type="text" id="otherName" placeholder="その他"></div>
+    </div>
+  </section>
+
+  <!-- 4 前家賃 -->
+  <section class="card" aria-labelledby="h-prorate">
+    <div class="card-head"><span class="step">4</span><h2 id="h-prorate">前家賃（日割り）</h2></div>
+    <p class="hint">契約開始日からその月の月末までの分を、当月の日数で割って計算します（円未満切り捨て）。日割りは家賃＋管理費が対象で、駐車場は下のチェックで切り替えられます。</p>
+    <div class="grid">
+      <div class="field">
+        <label for="startDate">契約開始日</label>
+        <div class="input-wrap"><input type="date" id="startDate"></div>
+      </div>
+      <div class="field">
+        <label>含める範囲</label>
+        <label class="check" style="margin-bottom:10px">
+          <input type="checkbox" id="includeNext" checked>
+          <span>翌月分も含める<small>翌月の家賃・管理費・駐車場を初期費用に入れます</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="parkingProrate" checked>
+          <span>駐車場も日割りする<small>外すと当月分は1ヶ月分をそのまま計上します</small></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 結果 -->
+  <section class="card" id="resultCard" aria-labelledby="h-result">
+    <div class="card-head"><span class="step">5</span><h2 id="h-result">概算の内訳</h2></div>
+    <div id="breakdownWrap"></div>
+    <div class="classify">
+      <div class="box refund">
+        <div class="t">戻る可能性があるお金</div>
+        <div class="v" id="refundVal">0円</div>
+        <div class="d">敷金・保証金から敷引き・償却を引いた額。原状回復費用などで変わります。</div>
+      </div>
+      <div class="box nonrefund">
+        <div class="t">戻らない費用</div>
+        <div class="v" id="nonRefundVal">0円</div>
+        <div class="d">礼金・手数料・保険料・前家賃など、初期費用のうち返金されない分です。</div>
+      </div>
+    </div>
+    <div class="bar" aria-hidden="true"><div class="r" id="barRefund" style="width:0%"></div><div class="n" id="barNonRefund" style="width:0%"></div></div>
+    <div class="monthly-line">
+      <span class="t">毎月の費用（合計）</span>
+      <span class="v" id="monthlyTotal">0円</span>
+      <span class="d" id="monthlyDetail"></span>
+    </div>
+    <p class="disclaimer">※ 本ツールの金額は概算です。実際の初期費用は、契約条件・保証会社の審査結果・日割り方法・キャンペーン等により変わります。正式な金額は契約書類・重要事項説明でご確認ください。日割りは円未満切り捨て、税額と％計算は円未満四捨五入で計算しています。</p>
+  </section>
+
+  <!-- 6 顧客向け文 -->
+  <section class="card" aria-labelledby="h-customer">
+    <div class="card-head"><span class="step">6</span><h2 id="h-customer">顧客向け説明文</h2><span class="sub">売上情報は含みません</span></div>
+    <label for="customerText" style="font-weight:700;font-size:13.5px;color:var(--brown);display:block;margin-bottom:5px">通常版（メール・資料用）</label>
+    <textarea id="customerText" class="copy-area" rows="12" readonly></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn btn-terra" data-copy="customerText">通常版をコピー</button>
+      <span class="copied" id="copied-customerText" aria-live="polite">コピーしました</span>
+    </div>
+    <label for="lineText" style="font-weight:700;font-size:13.5px;color:var(--brown);display:block;margin:18px 0 5px">LINE短縮版</label>
+    <textarea id="lineText" class="copy-area" rows="6" readonly></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" data-copy="lineText">LINE版をコピー</button>
+      <span class="copied" id="copied-lineText" aria-live="polite">コピーしました</span>
+    </div>
+  </section>
+
+  <!-- 7 売上計算 -->
+  <section class="card sales-card" aria-labelledby="h-sales">
+    <div class="card-head"><span class="step" style="background:var(--brown)">7</span><h2 id="h-sales">売上計算</h2><span class="sales-badge">営業用・顧客向け文には出ません</span></div>
+    <div class="grid">
+      <div class="field">
+        <label>AD（広告料）</label>
+        <div class="seg-row">
+          <div class="seg" role="radiogroup" aria-label="ADの入力方法">
+            <label><input type="radio" name="adMode" value="months" checked>ヶ月</label>
+            <label><input type="radio" name="adMode" value="yen">円</label>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="ADの税区分">
+            <label><input type="radio" name="adTax" value="excl" checked>税抜</label>
+            <label><input type="radio" name="adTax" value="incl">税込</label>
+          </div>
+        </div>
+        <div class="input-wrap"><input type="number" id="adVal" inputmode="decimal" min="0" step="any" placeholder="1"><span class="unit" data-unit-for="adMode">ヶ月</span></div>
+      </div>
+      <div class="field">
+        <label for="commissionRate">歩合率 <span class="note">（自分の取り分）</span></label>
+        <div class="input-wrap align-seg"><input type="number" id="commissionRate" inputmode="decimal" min="0" max="100" step="any" placeholder="30"><span class="unit">％</span></div>
+      </div>
+    </div>
+    <div class="sales-out">
+      <div class="box">
+        <div class="t">売上合計（税抜）</div>
+        <div class="v" id="salesTotal">0円</div>
+        <div class="d" id="salesDetail"></div>
+      </div>
+      <div class="box">
+        <div class="t">自分の取り分</div>
+        <div class="v" id="myShare">0円</div>
+        <div class="d" id="shareDetail"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="btn-row" style="margin:4px 0 10px">
+    <button type="button" class="btn btn-ghost" id="sampleBtn">架空物件のサンプルを入力</button>
+    <button type="button" class="btn btn-ghost" id="clearBtn">全クリア</button>
+  </div>
+  <p class="disclaimer" style="text-align:center">入力内容はこの端末のブラウザ内にのみ保存されます（次回開いたときに復元されます）。</p>
+</div>
+
+<!-- 固定バー -->
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div class="bottom-total">
+      <div class="t">初期費用 合計（概算）</div>
+      <div class="v" id="bottomTotal">0円</div>
+    </div>
+    <div class="bottom-monthly">
+      <div class="t">毎月</div>
+      <div class="v" id="bottomMonthly">0円</div>
+    </div>
+    <button type="button" class="btn" id="toResultBtn">内訳を見る</button>
+  </div>
+</div>
+</div><!-- /#app -->
+
+<script>
+/* ============ 認証（BOOTH注文番号キー方式・初期費用計算ツール） ============
+   認証サーバーへ POST JSON {orderNumber, deviceId, ephemeral, product} を送り、
+   応答 {ok:true} で解錠、{ok:false, reason:...} で理由に応じたメッセージを
+   表示します。2台制限・商品判定はサーバー側です。
+   サーバーが応答しない場合は解錠しません（fail-closed）。
+   ephemeral:true はCookieを保存できない環境（端末IDを保持できない）からの
+   一時セッションで、サーバーは端末枠を消費せずに注文番号の有効性だけを
+   確認します。これによりCookie無効時も毎回入力で継続利用できます。 */
+var AUTH_ENDPOINT = "https://script.google.com/macros/s/AKfycbwaObZ0RY4srdJpKaCPDp_QCM394rz7Aekwu8ackwSWSLAlMmn3uTAEaYOGE8GVtHtH/exec";
+var AUTH_PRODUCT = "initial-cost";
+
+(function(){
+"use strict";
+var DEVICE_KEY = "ic_device";
+var ORDER_KEY = "ic_order";
+var gate = document.getElementById("auth-gate");
+var card = document.getElementById("auth-card");
+var app = document.getElementById("app");
+var form = document.getElementById("auth-form");
+var input = document.getElementById("auth-order");
+var submit = document.getElementById("auth-submit");
+var msg = document.getElementById("auth-msg");
+var busy = false;
+
+/* 端末IDと認証済み注文番号はCookieで保持する（1年・SameSite=Lax）。
+   Cookieが使えない環境では保持されず、その都度注文番号の入力で動く */
+function cookieGet(key){
+  try {
+    var prefix = key + "=";
+    var parts = document.cookie ? document.cookie.split(";") : [];
+    for(var i = 0; i < parts.length; i++){
+      var part = parts[i].replace(/^\s+/, "");
+      if(part.indexOf(prefix) === 0){
+        return decodeURIComponent(part.slice(prefix.length));
+      }
+    }
+  } catch(e){}
+  return null;
+}
+function cookieSet(key, value){
+  try {
+    document.cookie = key + "=" + encodeURIComponent(value) +
+      "; max-age=31536000; path=/; SameSite=Lax";
+    /* 書き込み直後に読み戻して、実際に保存できたかを確認する */
+    return cookieGet(key) === value;
+  } catch(e){ return false; }
+}
+/* Cookieで端末IDを保持できているか。保持できない環境では毎回新しい
+   端末IDになってしまうため、一時セッション（ephemeral）として認証し、
+   2台制限の枠を消費しないようにする */
+var cookiePersisted = true;
+function getDeviceId(){
+  var id = cookieGet(DEVICE_KEY);
+  if(!id){
+    if(window.crypto && typeof window.crypto.randomUUID === "function"){
+      id = window.crypto.randomUUID();
+    } else {
+      id = "dev-" + Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2, 10) +
+        Math.random().toString(36).slice(2, 10);
+    }
+    cookiePersisted = cookieSet(DEVICE_KEY, id);
+  }
+  return id;
+}
+var deviceId = getDeviceId();
+
+function unlock(){
+  gate.hidden = true;
+  app.hidden = false;
+  window.scrollTo(0, 0);
+}
+function showGate(){
+  app.hidden = true;
+  gate.hidden = false;
+}
+function setMessage(text, kind){
+  msg.textContent = text || "";
+  msg.className = "auth-msg" + (kind ? " " + kind : "");
+}
+function setBusy(on, label){
+  busy = on;
+  submit.disabled = on;
+  input.disabled = on;
+  submit.textContent = on ? (label || "確認中…") : "開始する";
+}
+function fail(text){
+  setBusy(false);
+  input.setAttribute("aria-invalid", "true");
+  setMessage(text, "error");
+  card.classList.remove("shake");
+  void card.offsetWidth; /* アニメーションを再生し直す */
+  card.classList.add("shake");
+  input.focus();
+  input.select();
+}
+function succeed(orderNumber){
+  cookieSet(ORDER_KEY, orderNumber);
+  setBusy(false);
+  setMessage("", "");
+  unlock();
+}
+
+/* 認証サーバーへ問い合わせる。結果はコールバックで返す */
+function verify(orderNumber, done){
+  fetch(AUTH_ENDPOINT, {
+    method: "POST",
+    /* Apps ScriptはCORSプリフライトに応答しないため、本文はJSONのまま
+       text/plainで送る（サーバーは本文をJSONとして解釈する） */
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify({
+      orderNumber: orderNumber,
+      deviceId: deviceId,
+      ephemeral: !cookiePersisted,
+      product: AUTH_PRODUCT
+    })
+  }).then(function(res){
+    return res.json().catch(function(){ return null; }).then(function(data){
+      if(res.ok && data && data.ok === true){
+        done({ok:true});
+      } else if(data && data.ok === false){
+        done({ok:false, reason: data.reason});
+      } else {
+        done({ok:false, reason: "network"});
+      }
+    });
+  }).catch(function(){
+    done({ok:false, reason: "network"});
+  });
+}
+
+function attempt(orderNumber){
+  setBusy(true);
+  input.removeAttribute("aria-invalid");
+  setMessage("認証を確認しています…", "status");
+  verify(orderNumber, function(result){
+    if(result.ok){
+      succeed(orderNumber);
+    } else if(result.reason === "not_found"){
+      fail("注文番号が確認できません。購入直後の場合は数分待って再度お試しください。");
+    } else if(result.reason === "wrong_product"){
+      fail("この注文番号は別の商品の注文のようです。賃貸 初期費用計算ツールを購入した注文番号をご入力ください。");
+    } else if(result.reason === "device_limit"){
+      fail("この注文番号はすでに2台で使用されています。");
+    } else if(result.reason === "ephemeral_limit"){
+      fail("本日の利用上限に達しました。ブラウザのCookieを有効にすると、端末登録で継続してご利用いただけます。");
+    } else {
+      fail("通信エラーが発生しました。接続を確認して再度お試しください。");
+    }
+  });
+}
+
+/* 入力は数字8桁だけに整える（貼り付け時の空白・ハイフンも除去）。
+   ツール本体側の入力イベント（再計算・保存）へは伝播させない */
+input.addEventListener("input", function(e){
+  e.stopPropagation();
+  var digits = input.value.replace(/[^0-9]/g, "").slice(0, 8);
+  if(input.value !== digits) input.value = digits;
+  input.removeAttribute("aria-invalid");
+  if(msg.className.indexOf("error") !== -1) setMessage("", "");
+});
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  if(busy) return;
+  var orderNumber = input.value.replace(/[^0-9]/g, "");
+  if(!/^[0-9]{8}$/.test(orderNumber)){
+    fail("注文番号は8桁の数字で入力してください。");
+    return;
+  }
+  attempt(orderNumber);
+});
+
+/* 初期判定：常に認証画面から始め、認証済みの注文番号があれば
+   サーバーへ再確認してから入る（保存値だけでは解錠しない） */
+showGate();
+var saved = cookieGet(ORDER_KEY);
+if(saved && /^[0-9]{8}$/.test(saved)){
+  input.value = saved;
+  attempt(saved);
+} else {
+  input.focus();
+}
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var TAX = 0.10;
+  var STORAGE_KEY = "rental-initial-cost-v1";
+
+  var FEES = [
+    {id:"fire",     label:"火災保険料"},
+    {id:"key",      label:"鍵交換費用"},
+    {id:"cleaning", label:"クリーニング費用"},
+    {id:"support",  label:"24時間サポート費用"},
+    {id:"other",    label:"その他"}
+  ];
+
+  // 税込/税抜つき費用欄を生成
+  var feeGrid = document.getElementById("feeGrid");
+  FEES.forEach(function(f){
+    var div = document.createElement("div");
+    div.className = "field";
+    div.innerHTML =
+      '<label>' + f.label + '</label>' +
+      '<div class="seg" role="radiogroup" aria-label="' + f.label + 'の税区分">' +
+        '<label><input type="radio" name="' + f.id + 'Tax" value="incl" checked>税込</label>' +
+        '<label><input type="radio" name="' + f.id + 'Tax" value="excl">税抜</label>' +
+      '</div>' +
+      '<div class="input-wrap"><input type="number" id="' + f.id + 'Val" inputmode="numeric" min="0" step="any" placeholder="0"><span class="unit">円</span></div>';
+    feeGrid.appendChild(div);
+  });
+
+  function $(id){ return document.getElementById(id); }
+  function num(id){
+    var v = parseFloat(($(id).value || "").replace(/,/g,""));
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function radio(name){
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+  function setRadio(name, value){
+    var els = document.querySelectorAll('input[name="' + name + '"]');
+    els.forEach(function(el){ el.checked = (el.value === value); });
+  }
+  function yen(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; }
+
+  // ヶ月/円・税込/税抜から支払額と税抜額を出す
+  function monthsOrYen(val, mode, rent){
+    return mode === "months" ? rent * val : val;
+  }
+  function withTax(base, taxMode){
+    if(base <= 0) return {paid:0, excl:0, tax:0};
+    if(taxMode === "incl"){
+      var excl = Math.round(base / (1 + TAX));
+      return {paid: Math.round(base), excl: excl, tax: Math.round(base) - excl};
+    }
+    var paid = Math.round(base * (1 + TAX));
+    return {paid: paid, excl: Math.round(base), tax: paid - Math.round(base)};
+  }
+
+  function calc(){
+    var rent = num("rent"), mgmt = num("mgmt"), parking = num("parking");
+    var monthlyGuarantee = num("monthlyGuarantee");
+    var monthlyTotal = rent + mgmt + parking + monthlyGuarantee;
+
+    var shiki = monthsOrYen(num("shikiVal"), radio("shikiMode"), rent);
+    var rei = monthsOrYen(num("reiVal"), radio("reiMode"), rent);
+    var hoshokin = monthsOrYen(num("hoshokinVal"), radio("hoshokinMode"), rent);
+    var shoukyaku = num("shoukyaku");
+
+    var brokerBase = monthsOrYen(num("brokerVal"), radio("brokerMode"), rent);
+    var broker = withTax(brokerBase, radio("brokerTax"));
+
+    var guaranteeInit = radio("guaranteeMode") === "percent"
+      ? Math.round((rent + mgmt) * num("guaranteeVal") / 100)
+      : num("guaranteeVal");
+
+    var fees = FEES.map(function(f){
+      var label = f.label;
+      if(f.id === "other"){
+        var name = ($("otherName").value || "").trim();
+        if(name) label = name;
+      }
+      var r = withTax(num(f.id + "Val"), radio(f.id + "Tax"));
+      return {id:f.id, label:label, paid:r.paid, excl:r.excl, tax:r.tax, taxMode:radio(f.id + "Tax")};
+    });
+
+    // 前家賃（日割り）
+    var prorateLines = [];
+    var dateVal = $("startDate").value;
+    if(dateVal){
+      var parts = dateVal.split("-").map(Number);
+      var y = parts[0], m = parts[1], d = parts[2];
+      var daysInMonth = new Date(y, m, 0).getDate();
+      var remain = daysInMonth - d + 1;
+      var rentMgmt = rent + mgmt;
+      if(rentMgmt > 0){
+        var amt = Math.floor(rentMgmt * remain / daysInMonth);
+        prorateLines.push({
+          label:"前家賃（" + m + "/" + d + "〜" + m + "/" + daysInMonth + "・" + remain + "日分）",
+          detail:"家賃＋管理費 " + yen(rentMgmt) + " × " + remain + "日 ÷ " + daysInMonth + "日（円未満切り捨て）",
+          amount:amt
+        });
+      }
+      if(parking > 0){
+        if($("parkingProrate").checked){
+          prorateLines.push({
+            label:"駐車場代（当月分・" + remain + "日分）",
+            detail:yen(parking) + " × " + remain + "日 ÷ " + daysInMonth + "日（円未満切り捨て）",
+            amount:Math.floor(parking * remain / daysInMonth)
+          });
+        }else{
+          prorateLines.push({label:"駐車場代（当月分・1ヶ月分）", detail:"日割りなし", amount:parking});
+        }
+      }
+      if($("includeNext").checked){
+        var nextAmt = rent + mgmt + parking;
+        if(nextAmt > 0){
+          prorateLines.push({
+            label:"翌月分（家賃・管理費" + (parking > 0 ? "・駐車場" : "") + "）",
+            detail:"", amount:nextAmt
+          });
+        }
+      }
+    }
+
+    // 内訳行
+    var lines = [];
+    function push(label, amount, detail){
+      if(amount > 0) lines.push({label:label, amount:Math.round(amount), detail:detail || ""});
+    }
+    push("敷金", shiki, radio("shikiMode") === "months" && num("shikiVal") > 0 ? "家賃の" + num("shikiVal") + "ヶ月分" : "");
+    push("礼金", rei, radio("reiMode") === "months" && num("reiVal") > 0 ? "家賃の" + num("reiVal") + "ヶ月分" : "");
+    push("保証金", hoshokin, radio("hoshokinMode") === "months" && num("hoshokinVal") > 0 ? "家賃の" + num("hoshokinVal") + "ヶ月分" : "");
+    push("仲介手数料", broker.paid,
+      broker.paid > 0 ? "税抜 " + yen(broker.excl) + " ＋ 消費税 " + yen(broker.tax) : "");
+    push("保証料（初回）", guaranteeInit,
+      radio("guaranteeMode") === "percent" && num("guaranteeVal") > 0
+        ? "（家賃＋管理費）" + yen(rent + mgmt) + " の " + num("guaranteeVal") + "％" : "");
+    fees.forEach(function(f){
+      push(f.label, f.paid,
+        f.paid > 0 && f.taxMode === "excl" ? "税抜 " + yen(f.excl) + " ＋ 消費税 " + yen(f.tax) : "");
+    });
+    prorateLines.forEach(function(l){ push(l.label, l.amount, l.detail); });
+
+    var total = lines.reduce(function(s,l){ return s + l.amount; }, 0);
+    var refund = Math.max(0, Math.round(shiki + hoshokin - shoukyaku));
+    if(refund > total) refund = total;
+    var nonRefund = total - refund;
+
+    // 売上
+    var adBase = monthsOrYen(num("adVal"), radio("adMode"), rent);
+    var ad = withTax(adBase, radio("adTax"));
+    var salesExcl = broker.excl + ad.excl;
+    var rate = num("commissionRate");
+    var myShare = Math.round(salesExcl * rate / 100);
+
+    return {
+      rent:rent, mgmt:mgmt, parking:parking, monthlyGuarantee:monthlyGuarantee,
+      monthlyTotal:monthlyTotal, lines:lines, total:total,
+      refund:refund, nonRefund:nonRefund, shoukyaku:shoukyaku,
+      broker:broker, ad:ad, salesExcl:salesExcl, rate:rate, myShare:myShare,
+      hasDate: !!dateVal
+    };
+  }
+
+  function render(){
+    // 単位ラベル更新
+    document.querySelectorAll("[data-unit-for]").forEach(function(el){
+      var mode = radio(el.getAttribute("data-unit-for"));
+      el.textContent = mode === "months" ? "ヶ月" : mode === "percent" ? "％" : "円";
+    });
+
+    var r = calc();
+
+    // 仲介手数料の上限注意
+    var warn = $("brokerWarn");
+    if(r.rent > 0 && r.broker.paid > Math.round(r.rent * (1 + TAX)) + 1){
+      warn.textContent = "注意：仲介手数料が家賃1ヶ月分＋消費税（" + yen(r.rent * (1 + TAX)) + "）を超えています。宅建業法上の上限（原則、家賃1ヶ月分＋税）を超えていないかご確認ください。";
+      warn.classList.add("show");
+    }else{
+      warn.classList.remove("show");
+    }
+
+    // 内訳表
+    var wrap = $("breakdownWrap");
+    if(r.lines.length === 0){
+      wrap.innerHTML = '<p class="empty">金額を入力すると、ここに初期費用の内訳が表示されます。</p>';
+    }else{
+      var html = '<table class="breakdown"><tbody>';
+      r.lines.forEach(function(l){
+        html += "<tr><td>" + escapeHtml(l.label) +
+          (l.detail ? '<span class="detail">' + escapeHtml(l.detail) + "</span>" : "") +
+          '</td><td class="amt">' + yen(l.amount) + "</td></tr>";
+      });
+      html += '<tr class="total"><td>初期費用 合計（概算）</td><td class="amt">' + yen(r.total) + "</td></tr>";
+      html += "</tbody></table>";
+      if(!r.hasDate){
+        html += '<p class="hint" style="margin:10px 0 0">契約開始日が未入力のため、前家賃（日割り）は含まれていません。</p>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    $("refundVal").textContent = yen(r.refund);
+    $("nonRefundVal").textContent = yen(r.nonRefund);
+    var rp = r.total > 0 ? (r.refund / r.total * 100) : 0;
+    $("barRefund").style.width = rp + "%";
+    $("barNonRefund").style.width = (r.total > 0 ? 100 - rp : 0) + "%";
+
+    $("monthlyTotal").textContent = yen(r.monthlyTotal);
+    var md = [];
+    if(r.rent) md.push("家賃 " + yen(r.rent));
+    if(r.mgmt) md.push("管理費・共益費 " + yen(r.mgmt));
+    if(r.parking) md.push("駐車場 " + yen(r.parking));
+    if(r.monthlyGuarantee) md.push("月額保証料 " + yen(r.monthlyGuarantee));
+    $("monthlyDetail").textContent = md.length ? md.join(" ／ ") : "家賃などを入力すると内訳が表示されます。";
+
+    $("bottomTotal").textContent = yen(r.total);
+    $("bottomMonthly").textContent = yen(r.monthlyTotal);
+
+    // 売上
+    $("salesTotal").textContent = yen(r.salesExcl);
+    $("salesDetail").textContent = "仲介手数料（税抜）" + yen(r.broker.excl) + " ＋ AD（税抜）" + yen(r.ad.excl);
+    $("myShare").textContent = yen(r.myShare);
+    $("shareDetail").textContent = r.rate > 0
+      ? "売上（税抜）" + yen(r.salesExcl) + " × 歩合率 " + r.rate + "％"
+      : "歩合率を入力すると取り分が表示されます。";
+
+    renderCustomerText(r);
+    save();
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function renderCustomerText(r){
+    var name = ($("propName").value || "").trim();
+    var title = name ? "【" + name + "】" : "【お部屋】";
+    var linesText = r.lines.map(function(l){
+      return "・" + l.label + "：" + yen(l.amount);
+    }).join("\n");
+
+    var normal =
+      title + "初期費用の概算です\n\n" +
+      "■ 初期費用 合計（概算）：" + yen(r.total) + "\n" +
+      (linesText ? linesText + "\n" : "") +
+      "\n■ 毎月の費用：" + yen(r.monthlyTotal) + "\n" +
+      (r.rent ? "・家賃：" + yen(r.rent) + "\n" : "") +
+      (r.mgmt ? "・管理費・共益費：" + yen(r.mgmt) + "\n" : "") +
+      (r.parking ? "・駐車場代：" + yen(r.parking) + "\n" : "") +
+      (r.monthlyGuarantee ? "・月額保証料：" + yen(r.monthlyGuarantee) + "\n" : "") +
+      "\n※ 上記は概算です。実際の金額は契約条件・保証会社の審査結果・入居日（日割り）などにより変わります。正式な金額は契約書類でご確認ください。\n" +
+      "※ 敷金・保証金は、退去時に原状回復費用等を差し引いて返金される場合があります。";
+    $("customerText").value = normal;
+
+    var shortLines = r.lines.map(function(l){
+      return l.label.replace(/（.*?）/g,"") + " " + yen(l.amount);
+    }).join("／");
+    var line =
+      title + "初期費用の概算は " + yen(r.total) + " です。\n" +
+      (shortLines ? "内訳：" + shortLines + "\n" : "") +
+      "毎月の費用は " + yen(r.monthlyTotal) + " です。\n" +
+      "※概算のため、契約条件や入居日により金額が変わります。正式な金額は契約書類でご確認ください。";
+    $("lineText").value = line;
+  }
+
+  /* ---------- 貼り付け解析 ---------- */
+  function normalizeText(t){
+    return t
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[．]/g, ".")
+      .replace(/[，]/g, ",")
+      .replace(/[\u00a0\u3000]/g, " ");
+  }
+  // ラベルの直後セグメントから値を読む
+  function parseSegment(seg){
+    if(!seg) return null;
+    var s = seg.slice(0, 40);
+    // 次の項目ラベルで打ち切る
+    s = s.split(/賃料|家賃|管理費|共益費|敷金|礼金|保証金|保証料|駐車場|仲介手数料|火災保険|鍵交換|クリーニング/)[0];
+    if(/なし|無し|無料|[-−ー–—]\s*$|[-−ー–—][\s　]/.test(s) && !/\d/.test(s)){
+      return {type:"yen", value:0};
+    }
+    var m;
+    m = s.match(/(\d+(?:\.\d+)?)\s*(?:ヶ月|ヵ月|か月|カ月|ケ月|月分)/);
+    if(m) return {type:"months", value:parseFloat(m[1])};
+    m = s.match(/(\d+(?:\.\d+)?)\s*万円/);
+    if(m) return {type:"yen", value:Math.round(parseFloat(m[1]) * 10000)};
+    m = s.match(/(\d[\d,]*)\s*円/);
+    if(m) return {type:"yen", value:parseInt(m[1].replace(/,/g,""), 10)};
+    m = s.match(/(\d+(?:\.\d+)?)\s*万(?![円])/);
+    if(m) return {type:"yen", value:Math.round(parseFloat(m[1]) * 10000)};
+    if(/なし|無し/.test(s)) return {type:"yen", value:0};
+    return null;
+  }
+  function findValue(text, labelRe){
+    var m = text.match(labelRe);
+    if(!m) return null;
+    var rest = text.slice(m.index + m[0].length);
+    // 区切り記号を飛ばす
+    rest = rest.replace(/^[\s:：・\/／|｜]+/, "");
+    return parseSegment(rest);
+  }
+
+  function parsePaste(){
+    var raw = $("pasteText").value;
+    var text = normalizeText(raw);
+    var found = [], missing = [];
+    function mark(label, ok){ (ok ? found : missing).push(label); }
+
+    // 敷金・礼金の併記（例：敷金/礼金 1ヶ月/1ヶ月、敷金・礼金 各1ヶ月）
+    var combined = text.match(/敷金\s*[・\/／]\s*礼金\s*[:：]?\s*(各)?\s*(\d+(?:\.\d+)?)\s*(ヶ月|ヵ月|か月|カ月|月分|万円|円)?\s*(?:[・\/／]\s*(\d+(?:\.\d+)?)\s*(ヶ月|ヵ月|か月|カ月|月分|万円|円)?)?/);
+    var shikiDone = false, reiDone = false;
+    if(combined && combined[2]){
+      var unit1 = combined[3] || "ヶ月";
+      var v1 = parseFloat(combined[2]);
+      var type1 = /月/.test(unit1) ? "months" : "yen";
+      if(unit1 === "万円"){ type1 = "yen"; v1 = Math.round(v1 * 10000); }
+      setRadio("shikiMode", type1); $("shikiVal").value = v1; shikiDone = true;
+      if(combined[1] || !combined[4]){
+        setRadio("reiMode", type1); $("reiVal").value = v1; reiDone = true;
+      }else{
+        var unit2 = combined[5] || unit1;
+        var v2 = parseFloat(combined[4]);
+        var type2 = /月/.test(unit2) ? "months" : "yen";
+        if(unit2 === "万円"){ type2 = "yen"; v2 = Math.round(v2 * 10000); }
+        setRadio("reiMode", type2); $("reiVal").value = v2; reiDone = true;
+      }
+    }
+
+    var rent = findValue(text, /賃料|家賃/);
+    if(rent && rent.type === "yen"){ $("rent").value = rent.value; mark("賃料 " + yen(rent.value), true); }
+    else mark("賃料", false);
+
+    var mgmt = findValue(text, /管理費(?:・共益費)?|共益費/);
+    if(mgmt && mgmt.type === "yen"){ $("mgmt").value = mgmt.value; mark("管理費・共益費 " + yen(mgmt.value), true); }
+    else mark("管理費・共益費", false);
+
+    if(!shikiDone){
+      var shiki = findValue(text, /敷金/);
+      if(shiki){ setRadio("shikiMode", shiki.type); $("shikiVal").value = shiki.value;
+        mark("敷金 " + (shiki.type === "months" ? shiki.value + "ヶ月" : yen(shiki.value)), true); }
+      else mark("敷金", false);
+    }else mark("敷金", true);
+
+    if(!reiDone){
+      var rei = findValue(text, /礼金/);
+      if(rei){ setRadio("reiMode", rei.type); $("reiVal").value = rei.value;
+        mark("礼金 " + (rei.type === "months" ? rei.value + "ヶ月" : yen(rei.value)), true); }
+      else mark("礼金", false);
+    }else mark("礼金", true);
+
+    var hoshokin = findValue(text, /保証金/);
+    if(hoshokin){ setRadio("hoshokinMode", hoshokin.type); $("hoshokinVal").value = hoshokin.value;
+      mark("保証金 " + (hoshokin.type === "months" ? hoshokin.value + "ヶ月" : yen(hoshokin.value)), true); }
+    else mark("保証金", false);
+
+    var parking = findValue(text, /駐車場(?:代|料金|料)?/);
+    if(parking && parking.type === "yen"){ $("parking").value = parking.value; mark("駐車場代 " + yen(parking.value), true); }
+    else mark("駐車場代", false);
+
+    var brokerM = text.match(/仲介手数料/);
+    if(brokerM){
+      var rest = text.slice(brokerM.index + brokerM[0].length).replace(/^[\s:：・\/／|｜]+/, "");
+      var broker = parseSegment(rest);
+      if(broker){
+        setRadio("brokerMode", broker.type);
+        $("brokerVal").value = broker.value;
+        var seg = rest.slice(0, 40);
+        if(/税込|込/.test(seg) && !/＋税|\+税|税別|税抜/.test(seg)) setRadio("brokerTax", "incl");
+        else if(/＋税|\+税|税別|税抜/.test(seg)) setRadio("brokerTax", "excl");
+        mark("仲介手数料 " + (broker.type === "months" ? broker.value + "ヶ月" : yen(broker.value)), true);
+      }else mark("仲介手数料", false);
+    }else mark("仲介手数料", false);
+
+    var box = $("parseResult");
+    box.classList.add("show");
+    $("parseSummary").textContent = found.length
+      ? found.length + "項目を読み取りました。金額を確認し、拾えなかった項目は手入力で補ってください。"
+      : "読み取れる項目が見つかりませんでした。下の欄へ手入力してください。";
+    var chips = "";
+    found.forEach(function(f){ chips += '<span class="chip">✓ ' + escapeHtml(f) + "</span>"; });
+    missing.forEach(function(f){ chips += '<span class="chip miss">' + escapeHtml(f) + "（未取得）</span>"; });
+    $("parseChips").innerHTML = chips;
+
+    hideSampleNote();
+    render();
+  }
+
+  /* ---------- サンプル・クリア・保存 ---------- */
+  function nextMonth15(){
+    var now = new Date();
+    var d = new Date(now.getFullYear(), now.getMonth() + 1, 15);
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + mm + "-" + dd;
+  }
+  function loadSample(){
+    $("propName").value = "サンプルマンション 302号室（架空）";
+    $("rent").value = 85000; $("mgmt").value = 5000;
+    $("parking").value = 8000; $("monthlyGuarantee").value = 900;
+    setRadio("shikiMode","months"); $("shikiVal").value = 1;
+    setRadio("reiMode","months"); $("reiVal").value = 1;
+    setRadio("hoshokinMode","months"); $("hoshokinVal").value = 0;
+    $("shoukyaku").value = 0;
+    setRadio("brokerMode","months"); setRadio("brokerTax","excl"); $("brokerVal").value = 1;
+    setRadio("guaranteeMode","percent"); $("guaranteeVal").value = 50;
+    setRadio("fireTax","incl"); $("fireVal").value = 20000;
+    setRadio("keyTax","incl"); $("keyVal").value = 16500;
+    setRadio("cleaningTax","incl"); $("cleaningVal").value = 33000;
+    setRadio("supportTax","incl"); $("supportVal").value = 16500;
+    setRadio("otherTax","incl"); $("otherVal").value = 0; $("otherName").value = "";
+    $("startDate").value = nextMonth15();
+    $("includeNext").checked = true;
+    $("parkingProrate").checked = true;
+    setRadio("adMode","months"); setRadio("adTax","excl"); $("adVal").value = 1;
+    $("commissionRate").value = 30;
+    $("sampleNote").classList.add("show");
+    render();
+  }
+  function hideSampleNote(){ $("sampleNote").classList.remove("show"); }
+
+  function clearAll(){
+    document.querySelectorAll("input[type='number'], input[type='text'], input[type='date'], textarea").forEach(function(el){
+      if(el.id === "customerText" || el.id === "lineText" || el.id === "auth-order") return;
+      el.value = "";
+    });
+    ["shikiMode","reiMode","hoshokinMode","brokerMode","adMode"].forEach(function(n){ setRadio(n,"months"); });
+    setRadio("guaranteeMode","percent");
+    setRadio("brokerTax","excl"); setRadio("adTax","excl");
+    FEES.forEach(function(f){ setRadio(f.id + "Tax","incl"); });
+    $("includeNext").checked = true;
+    $("parkingProrate").checked = true;
+    $("parseResult").classList.remove("show");
+    hideSampleNote();
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    render();
+  }
+
+  function save(){
+    try{
+      var data = {};
+      document.querySelectorAll("input, textarea").forEach(function(el){
+        if(el.id === "customerText" || el.id === "lineText" || el.id === "auth-order") return;
+        if(el.type === "radio"){ if(el.checked) data["radio:" + el.name] = el.value; }
+        else if(el.type === "checkbox"){ data[el.id] = el.checked; }
+        else if(el.id){ data[el.id] = el.value; }
+      });
+      data._sample = $("sampleNote").classList.contains("show");
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }catch(e){}
+  }
+  function restore(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return false;
+      var data = JSON.parse(raw);
+      Object.keys(data).forEach(function(k){
+        if(k.indexOf("radio:") === 0) setRadio(k.slice(6), data[k]);
+        else if(k === "_sample"){ if(data[k]) $("sampleNote").classList.add("show"); }
+        else{
+          var el = $(k);
+          if(!el) return;
+          if(el.type === "checkbox") el.checked = !!data[k];
+          else el.value = data[k];
+        }
+      });
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* ---------- イベント ---------- */
+  document.addEventListener("input", function(e){
+    if(e.target.id !== "pasteText") hideSampleNote();
+    render();
+  });
+  document.addEventListener("change", render);
+  $("parseBtn").addEventListener("click", parsePaste);
+  $("sampleBtn").addEventListener("click", loadSample);
+  $("clearBtn").addEventListener("click", clearAll);
+  $("toResultBtn").addEventListener("click", function(){
+    $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var ta = $(btn.getAttribute("data-copy"));
+      var done = function(){
+        var msg = $("copied-" + ta.id);
+        msg.classList.add("show");
+        setTimeout(function(){ msg.classList.remove("show"); }, 2000);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(done, function(){
+          ta.select(); document.execCommand("copy"); done();
+        });
+      }else{
+        ta.select(); document.execCommand("copy"); done();
+      }
+    });
+  });
+
+  if(!restore()) loadSample();
+  else render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>副業の申告判定ツール 無料お試し版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f6efe3; --paper:#fffaf0; --paper2:#fdf6e9;
+  --brown:#4a3421; --brown2:#7a5a3a; --ink:#2e2419; --muted:#7d6c58;
+  --green:#1f4d3a; --green2:#2c6b50; --green-bg:#e3efe6;
+  --terra:#c25e3a; --terra-bg:#f9e6dc; --amber:#9a6b12; --amber-bg:#f7ecd2;
+  --line:#e2d3ba; --line2:#d4bf9c;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{max-width:100%;overflow-x:clip}
+img,table,textarea,input,button{max-width:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;line-height:1.65;padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 8px}
+/* header */
+.hero{background:var(--green);color:#f3ead8;border-radius:22px;padding:26px 24px 22px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:190px;height:190px;border:26px solid rgba(246,239,227,.10);border-radius:50%}
+.hero .tag{display:inline-block;background:var(--terra);color:#fff;font-size:.78rem;font-weight:900;padding:3px 12px;border-radius:999px;letter-spacing:.06em}
+.hero h1{font-family:"Shippori Mincho",serif;font-size:clamp(1.55rem,4.5vw,2.3rem);margin:.45rem 0 .3rem;line-height:1.3}
+.hero p{margin:0;color:#d9e4d8;font-size:.95rem;max-width:640px}
+.hero .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.hero .meta span{border:1px solid rgba(246,239,227,.45);border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.btn{border-radius:12px;border:1.5px solid var(--brown);padding:10px 18px;font-weight:900;background:var(--paper);color:var(--brown)}
+.btn.primary{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn.ghost{border-color:var(--line2);color:var(--muted)}
+.btn:active{transform:translateY(1px)}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:14px}
+.grid>*{min-width:0}
+@media(min-width:920px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}
+  .result-col{position:sticky;top:14px}}
+.card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(74,52,33,.05)}
+.card h2{font-family:"Shippori Mincho",serif;font-size:1.18rem;margin:0 0 4px;color:var(--brown);display:flex;align-items:center;gap:10px}
+.card h2 .num{background:var(--green);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;flex:none}
+.card .lead{color:var(--muted);font-size:.88rem;margin:0 0 14px}
+label.field{display:block;margin-bottom:14px}
+label.field .lab{font-weight:900;font-size:.92rem;display:block}
+label.field .hint{color:var(--muted);font-size:.8rem;display:block;margin:1px 0 5px}
+.money{display:flex;align-items:center;gap:8px}
+.money input{width:100%;flex:1;min-width:0;padding:11px 12px;border:1.5px solid var(--line2);border-radius:11px;background:#fff;font-size:1.05rem;font-weight:700;text-align:right;color:var(--ink)}
+.money input:focus{outline:2px solid var(--green2);border-color:var(--green2)}
+.money .yen{font-weight:900;color:var(--brown2)}
+.est{font-size:.8rem;color:var(--amber);font-weight:700;margin-top:4px;display:none}
+.est.on{display:block}
+/* type selector */
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.types button{min-width:0;overflow-wrap:anywhere;border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:10px 6px;font-weight:900;color:var(--brown);line-height:1.35}
+.types button small{display:block;font-weight:700;color:var(--muted);font-size:.72rem;margin-top:2px}
+.types button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.types button[aria-pressed="true"] small{color:#cfe0d2}
+.checkline{display:flex;gap:10px;align-items:flex-start;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.checkline input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--green)}
+.checkline b{display:block}
+.checkline span{font-size:.85rem;color:var(--muted)}
+/* verdict */
+.verdict{border-radius:var(--radius);padding:18px;border:1.5px solid var(--line);background:var(--paper2);margin-bottom:14px}
+.verdict.need{background:var(--terra-bg);border-color:var(--terra)}
+.verdict.ok{background:var(--green-bg);border-color:var(--green2)}
+.verdict.warn{background:var(--amber-bg);border-color:var(--amber)}
+.verdict .vlabel{font-size:.8rem;font-weight:900;letter-spacing:.08em;color:var(--brown2)}
+.verdict .vmain{font-family:"Shippori Mincho",serif;font-size:1.45rem;font-weight:800;line-height:1.35;margin:2px 0 6px}
+.verdict p{margin:0;font-size:.92rem}
+.subverdict{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:560px){.subverdict{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mini{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.mini .t{font-size:.78rem;font-weight:900;color:var(--brown2);letter-spacing:.05em}
+.mini .v{font-weight:900;font-size:1.02rem;margin:2px 0}
+.mini p{margin:0;font-size:.83rem;color:var(--muted)}
+/* table */
+table{width:100%;table-layout:fixed;overflow-wrap:anywhere;border-collapse:collapse;font-size:.92rem}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--brown2);font-size:.8rem;border-bottom:2px solid var(--line2)}
+tr.total td{font-weight:900;font-size:1.05rem;border-top:2px solid var(--brown);border-bottom:none;color:var(--terra)}
+tr.sub td{color:var(--muted);font-size:.85rem}
+.note{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+.note b{color:var(--brown)}
+.callout{border-radius:12px;padding:12px 14px;font-size:.88rem;margin-top:12px}
+.callout.amber{background:var(--amber-bg);border:1px solid #e3cf9a}
+.callout.green{background:var(--green-bg);border:1px solid #bcd4c2}
+.callout p{margin:0 0 6px}.callout p:last-child{margin:0}
+/* steps */
+.steps{margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:none}
+.steps li::before{content:counter(st);background:var(--terra);color:#fff;font-weight:900;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:.85rem;margin-top:2px}
+.steps b{display:block}
+.steps span{font-size:.86rem;color:var(--muted)}
+.deadline{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.deadline div{flex:1 1 140px;min-width:0;background:var(--green);color:#f3ead8;border-radius:12px;padding:10px 14px}
+.deadline .d{font-family:"Shippori Mincho",serif;font-size:1.15rem;font-weight:800}
+.deadline .t{font-size:.78rem;color:#cfe0d2;font-weight:700}
+.disclaimer{background:#efe4cf;border:1px solid var(--line2);border-radius:var(--radius);padding:16px 18px;font-size:.86rem;color:var(--brown)}
+.disclaimer b{color:var(--terra)}
+.disclaimer p{margin:0 0 6px}.disclaimer p:last-child{margin:0}
+/* bottom bar */
+.bottombar{position:fixed;left:0;right:0;bottom:0;background:var(--brown);color:#f6efe3;z-index:20;padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottombar .inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:14px;justify-content:space-between}
+.bottombar .judge{font-weight:900;line-height:1.35;font-size:.95rem;min-width:0}
+.bottombar .judge small{display:block;font-weight:700;color:#d8c6a8;font-size:.75rem}
+.bottombar .tax{text-align:right;flex:none}
+.bottombar .tax .amt{font-family:"Shippori Mincho",serif;font-size:1.3rem;font-weight:800;color:#ffb59a;line-height:1.2}
+.bottombar .tax small{display:block;color:#d8c6a8;font-size:.72rem;font-weight:700}
+@media(max-width:480px){.types{grid-template-columns:1fr 1fr 1fr}.types button{font-size:.85rem;padding:9px 3px}
+ .card{padding:16px 14px}.hero{padding:20px 16px}}
+
+  .free-banner{margin:0 0 18px;padding:16px 18px;border-radius:var(--radius);background:#fff;
+    border:1.5px dashed var(--terra)}
+  .free-banner .t{font-weight:900;color:#a03d1c;margin:0 0 6px;font-size:1rem}
+  .free-banner p{margin:0 0 6px;color:var(--brown)}
+  .free-banner p:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">無料お試し版・会社員＋副業向け</span>
+    <h1>副業の税金、申告が要る？</h1>
+    <p>本業の給与と副業の収入を入れるだけで、確定申告・住民税申告が必要かどうかを判定します。増える税金の概算や経費判定は有料版の機能です。</p>
+    <div class="meta"><span>令和8年分（2026年分）の制度</span><span>入力は端末内のみ・外部送信なし</span><span>概算ツール</span></div>
+  </header>
+
+  <div class="free-banner">
+    <p class="t">無料お試し版です</p>
+    <p>この無料版では「確定申告・住民税申告が必要かどうか」の判定だけができます。</p>
+    <p>有料版「副業の税金判断ツール」（1,980円）では、増える税金の概算（所得税＋住民税）、経費判定チェックリスト、結果の要約文コピーまで使えます。同じショップで販売しています。</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="sampleBtn" type="button">架空サンプルで試す</button>
+    <button class="btn ghost" id="clearBtn" type="button">全クリア</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <section class="card" aria-label="本業の入力">
+        <h2><span class="num">1</span>本業（給与）</h2>
+        <p class="lead">源泉徴収票や給与明細の年額を入れてください。分からなければ見込み額で大丈夫です。</p>
+        <label class="field">
+          <span class="lab">本業の給与収入（年額・税込）</span>
+          <span class="hint">賞与込み、手取りではなく額面の合計</span>
+          <span class="money"><input id="salary" inputmode="numeric" placeholder="例）4,500,000"><span class="yen">円</span></span>
+        </label>
+      </section>
+
+      <section class="card" aria-label="副業の入力">
+        <h2><span class="num">2</span>副業</h2>
+        <p class="lead">副業の種類を選んで、年間の収入と経費を入れてください。</p>
+        <div class="types" role="group" aria-label="副業の種類">
+          <button type="button" data-type="misc" aria-pressed="true">雑所得<small>アフィリエイト・物販・原稿等</small></button>
+          <button type="button" data-type="business" aria-pressed="false">事業所得<small>継続的な事業・開業届あり等</small></button>
+          <button type="button" data-type="salary" aria-pressed="false">給与<small>アルバイト等の2か所給与</small></button>
+        </div>
+        <label class="field">
+          <span class="lab" id="sideIncomeLab">副業の収入（年額）</span>
+          <span class="hint" id="sideIncomeHint">売上・報酬の合計（税込で受け取った額）</span>
+          <span class="money"><input id="sideIncome" inputmode="numeric" placeholder="例）600,000"><span class="yen">円</span></span>
+        </label>
+        <label class="field" id="expenseField">
+          <span class="lab">副業の経費（年額）</span>
+          <span class="hint">収入を得るために直接かかった費用の合計。有料版には経費判定チェックリストがあります</span>
+          <span class="money"><input id="sideExpense" inputmode="numeric" placeholder="例）150,000"><span class="yen">円</span></span>
+        </label>
+        <label class="checkline">
+          <input type="checkbox" id="refundPlan">
+          <span><b>医療費控除・寄附金控除（ふるさと納税）で還付申告をする予定</b>
+          <span>この場合、申告するなら20万円以下の副業所得も含めて申告します</span></span>
+        </label>
+      </section>
+
+    </div>
+
+    <div class="result-col">
+      <section class="card" aria-label="判定結果">
+        <h2><span class="num">3</span>判定結果</h2>
+        <p class="lead">入力するたびに自動で更新されます。</p>
+        <div class="verdict" id="verdict">
+          <div class="vlabel">所得税の確定申告</div>
+          <div class="vmain" id="verdictMain">入力すると判定します</div>
+          <p id="verdictText">本業の給与と副業の収入を入れてください。まずは「架空サンプルで試す」でも動きを確認できます。</p>
+        </div>
+        <div class="subverdict">
+          <div class="mini">
+            <div class="t">住民税の申告</div>
+            <div class="v" id="residentMain">—</div>
+            <p id="residentText">副業所得がある場合に判定します。</p>
+          </div>
+          <div class="mini">
+            <div class="t">副業の所得</div>
+            <div class="v" id="sideProfitMain">—</div>
+            <p id="sideProfitText">収入−経費で計算します。</p>
+          </div>
+        </div>
+        <div class="callout green" id="futsuu">
+          <p><b>住民税を会社に知られたくない場合：</b>確定申告書の第二表で住民税の徴収方法「自分で納付（普通徴収）」を選ぶと、副業分の住民税を給与天引きとは分けて納付書等で払える場合があります。自治体によって取扱いが異なるため、申告前に市区町村へ確認してください。</p>
+        </div>
+      </section>
+
+      <section class="card" aria-label="手順と期限">
+        <h2><span class="num">4</span>やることと期限</h2>
+        <p class="lead">令和8年分（2026年分）の申告スケジュールです。</p>
+        <div class="deadline">
+          <div><div class="t">確定申告（所得税）</div><div class="d">2027年2月16日〜3月15日</div></div>
+          <div><div class="t">住民税申告</div><div class="d">2027年3月15日まで</div></div>
+        </div>
+        <ol class="steps" id="steps"></ol>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <p><b>ご注意：</b>このツールは令和8年分（2026年分）の制度に基づく<b>概算</b>です。実際の税額は、各種控除・自治体の税率・所得の種類などによって変わります。</p>
+    <p>税務相談ではなく一般情報の提供です。申告要否や経費の判断に迷う場合は、税務署や税理士に確認してください。入力内容はこの端末の中だけで計算され、外部に送信されません。</p>
+  </div>
+</div>
+
+<div class="bottombar" aria-live="polite">
+  <div class="inner">
+    <div class="judge"><small>確定申告の判定</small><span id="barJudge">入力すると判定します</span></div>
+    <div class="tax"><small>増える税金の概算は</small><span class="amt">有料版で</span></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var type="misc";
+var fmt=function(n){return Math.round(n).toLocaleString("ja-JP")+"円"};
+var parse=function(el){var v=String(el.value).replace(/[^0-9]/g,"");return v?parseInt(v,10):0};
+var hasVal=function(el){return String(el.value).replace(/[^0-9]/g,"")!==""};
+
+/* ---- 種類切替 ---- */
+Array.prototype.forEach.call(document.querySelectorAll(".types button"),function(btn){
+  btn.addEventListener("click",function(){
+    type=btn.getAttribute("data-type");
+    Array.prototype.forEach.call(document.querySelectorAll(".types button"),function(b){
+      b.setAttribute("aria-pressed",b===btn?"true":"false");
+    });
+    var isSalary=type==="salary";
+    $("expenseField").style.display=isSalary?"none":"";
+    $("sideIncomeLab").textContent=isSalary?"副業の給与収入（年額）":"副業の収入（年額）";
+    $("sideIncomeHint").textContent=isSalary?"2か所目の勤務先からの給与・賞与の額面合計":"売上・報酬の合計（税込で受け取った額）";
+    calc();
+  });
+});
+
+/* ---- メイン計算 ---- */
+var TYPE_NAME={misc:"雑所得",business:"事業所得",salary:"給与（2か所給与）"};
+function calc(){
+  var salary=parse($("salary")), sideIncome=parse($("sideIncome")),
+      expense=type==="salary"?0:parse($("sideExpense")),
+      refund=$("refundPlan").checked;
+
+  var profit=type==="salary"?sideIncome:sideIncome-expense;
+  var hasInput=salary>0||sideIncome>0;
+
+  // 申告要否
+  var over20M=salary>20000000;
+  var filingNeeded=false, reason="";
+  if(over20M){filingNeeded=true;reason="本業の給与収入が2,000万円を超えると年末調整の対象外になるため、副業の有無にかかわらず確定申告が必要です。"}
+  else if(type==="salary"){
+    filingNeeded=sideIncome>200000;
+    reason=filingNeeded
+      ?"年末調整されなかった2か所目の給与収入が20万円を超えるため、確定申告が必要です。"
+      :"2か所目の給与収入が20万円以下なので、所得税の確定申告は原則不要です（20万円ルール）。";
+  }else{
+    filingNeeded=profit>200000;
+    reason=filingNeeded
+      ?"副業所得（収入−経費）が20万円を超えるため、確定申告が必要です。"
+      :(profit>0?"副業所得が20万円以下なので、所得税の確定申告は原則不要です（20万円ルール）。":"副業所得が0円以下なので、所得税の確定申告は原則不要です。");
+  }
+  if(refund&&!filingNeeded&&profit>0){
+    reason+="ただし医療費控除・寄附金控除で還付申告をする場合は、20万円以下の副業所得も含めて申告してください（含めないと過少申告になります）。";
+  }else if(refund&&filingNeeded){
+    reason+="医療費控除・寄附金控除も同じ確定申告に含めて申告してください。";
+  }
+
+  var willFile=filingNeeded||refund;
+  // 住民税
+  var residentMain,residentText;
+  if(!hasInput){residentMain="—";residentText="副業所得がある場合に判定します。"}
+  else if(willFile){residentMain="別途の申告は不要";residentText="確定申告をすれば、その内容が市区町村へ送られるため住民税申告は不要です。";}
+  else if(profit>0){residentMain="住民税申告が必要";residentText="所得税の申告が不要でも、副業所得があれば市区町村への住民税申告が必要です（2027年3月15日まで）。"+(type==="salary"?"勤務先から市区町村へ給与支払報告書が提出され把握される場合もあるため、自治体に確認してください。":"");}
+  else{residentMain="申告は不要";residentText="副業所得がないため、住民税の申告も原則不要です。";}
+
+  // 表示
+  var v=$("verdict");
+  v.className="verdict"+(!hasInput?"":filingNeeded?" need":(refund&&profit>0?" warn":" ok"));
+  $("verdictMain").textContent=!hasInput?"入力すると判定します":
+    filingNeeded?"確定申告が必要です":(refund?"還付申告をするなら副業分も含めて":"確定申告は原則不要です");
+  $("verdictText").textContent=hasInput?reason:"本業の給与と副業の収入を入れてください。まずは「架空サンプルで試す」でも動きを確認できます。";
+  $("residentMain").textContent=residentMain;
+  $("residentText").textContent=residentText;
+  $("sideProfitMain").textContent=hasInput?(type==="salary"?fmt(sideIncome):fmt(profit)):"—";
+  $("sideProfitText").textContent=!hasInput?"収入−経費で計算します。":
+    type==="salary"?"2か所目の給与収入です。20万円ルールはこの金額で判定します。":
+    "収入"+fmt(sideIncome)+"−経費"+fmt(expense)+"。20万円ルールはこの所得で判定します。"+(profit<0?(type==="misc"?"雑所得の赤字は給与と相殺できません。":"事業所得の赤字は給与所得と損益通算できます。"):"");
+
+  // 手順
+  var steps=[];
+  if(!hasInput){
+    steps=[["まず入力してみる","本業の給与と副業の収入を入れると、判定に応じた手順がここに出ます。"]];
+  }else if(willFile){
+    steps.push(["書類を集める","本業の源泉徴収票、副業の収入・経費の記録（領収書・明細・支払調書）"+(type==="salary"?"、2か所目の源泉徴収票":"")+(refund?"、医療費の領収書・寄附金受領証明書":"")+"を用意します。"]);
+    steps.push(["確定申告書を作る","国税庁の確定申告書等作成コーナー（e-Tax）で、本業の給与と副業所得"+(refund?"、医療費控除・寄附金控除":"")+"を入力します。住民税の徴収方法は第二表で選びます。"]);
+    steps.push(["2027年2月16日〜3月15日に提出","e-Taxまたは税務署へ提出。所得税の追加納付がある場合は3月15日までに納付します。"]);
+    steps.push(["住民税は翌年度に反映","確定申告すれば住民税申告は不要です。副業分の住民税は翌年6月以降に課税されます（普通徴収を選んだ場合は納付書等で自分で納付）。"]);
+  }else if(profit>0){
+    steps.push(["住民税申告書を用意する","お住まいの市区町村の窓口・ホームページで住民税申告書を入手します。"]);
+    steps.push(["副業所得を記入して提出","本業の源泉徴収票と副業の収入・経費の記録をもとに記入し、2027年3月15日までに市区町村へ提出します。"]);
+    steps.push(["住民税の納付方法を確認","副業分の住民税を給与天引きと分けて払いたい場合は、提出時に市区町村へ普通徴収（自分で納付）が可能か確認してください。"]);
+    steps.push(["記録は保存しておく","収入・経費の記録は、後から確認できるよう数年分保管しておくと安心です。"]);
+  }else{
+    steps.push(["申告は原則不要","副業所得がないため、所得税・住民税とも申告は原則不要です。"]);
+    steps.push(["記録は保存しておく","来年以降に収入が増えたときのため、収入・経費の記録は残しておきましょう。"]);
+  }
+  $("steps").innerHTML=steps.map(function(s){return "<li><div><b>"+s[0]+"</b><span>"+s[1]+"</span></div></li>"}).join("");
+
+  // 下部バー
+  $("barJudge").textContent=!hasInput?"入力すると判定します":
+    filingNeeded?"確定申告が必要です":(refund&&profit>0?"還付申告に副業分も含める":(profit>0?"確定申告は不要・住民税申告が必要":"申告は原則不要"));
+
+}
+
+/* ---- 入力イベント ---- */
+["salary","sideIncome","sideExpense"].forEach(function(id){
+  $(id).addEventListener("input",calc);
+  $(id).addEventListener("blur",function(){
+    var el=$(id); if(hasVal(el))el.value=parse(el).toLocaleString("ja-JP");
+  });
+});
+$("refundPlan").addEventListener("change",calc);
+
+$("sampleBtn").addEventListener("click",function(){
+  type="misc";
+  Array.prototype.forEach.call(document.querySelectorAll(".types button"),function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-type")==="misc"?"true":"false");
+  });
+  $("expenseField").style.display="";
+  $("sideIncomeLab").textContent="副業の収入（年額）";
+  $("salary").value="4,500,000";
+  $("sideIncome").value="600,000"; $("sideExpense").value="150,000";
+  $("refundPlan").checked=false;
+  calc();
+  document.querySelector(".result-col").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("clearBtn").addEventListener("click",function(){
+  ["salary","sideIncome","sideExpense"].forEach(function(id){$(id).value=""});
+  $("refundPlan").checked=false; calc();
+});
+
+calc();
+})();
+</script>
+</body>
+</html>
